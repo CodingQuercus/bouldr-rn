@@ -7,11 +7,12 @@ grade pyramid fill up. A grade is all a route needs. Name, notes and a photo
 are optional.
 
 <p>
-  <img src="docs/screenshots/1-projects.png" width="19%" alt="Projects">
-  <img src="docs/screenshots/2-log.png" width="19%" alt="Log">
-  <img src="docs/screenshots/3-route.png" width="19%" alt="Route">
-  <img src="docs/screenshots/4-form.png" width="19%" alt="Edit route">
-  <img src="docs/screenshots/5-settings.png" width="19%" alt="Settings">
+  <img src="docs/screenshots/1-projects.png" width="16%" alt="Projects">
+  <img src="docs/screenshots/2-log.png" width="16%" alt="Log">
+  <img src="docs/screenshots/3-route.png" width="16%" alt="Route">
+  <img src="docs/screenshots/4-form.png" width="16%" alt="Edit route">
+  <img src="docs/screenshots/5-settings.png" width="16%" alt="Settings">
+  <img src="docs/screenshots/6-dark.png" width="16%" alt="Projects in dark mode">
 </p>
 
 ## Design
@@ -36,6 +37,12 @@ a chalk-grey background.
   can move it back. Sends are never archived: they stay in the log.
 - **Sticker buttons.** The main actions are lime with an ink outline and a
   hard offset shadow, like the wordmark.
+- **Dark mode.** Follows the phone, or can be set to light or dark in
+  Settings. Colours are named by role in `src/theme.ts`, one palette per
+  mode, and screens only use those names: there are no colour values
+  anywhere else. In dark mode the sticker shadow turns light, the summary
+  cards become raised grey cards, and the logo's climber and wordmark turn
+  light.
 - **Type.** Jaro for headings, Inter for everything else. Grade labels use
   Inter ExtraBold, because Jaro's "C" reads as a bracket at small sizes.
 - **Icon and intro.** The logo is drawn from the original SVG. The app icon

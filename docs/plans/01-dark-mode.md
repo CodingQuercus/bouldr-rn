@@ -1,5 +1,8 @@
 # Dark mode
 
+**Status: done.** Palettes in `src/theme.ts`, the provider, `useTheme()` and
+`makeStyles()` in `src/lib/theme.tsx`.
+
 ## Why
 
 The app is light only, and some colours are hard-coded in components, so the
@@ -26,6 +29,17 @@ theme can't change. A dark mode also proves the design system holds up.
   labels with an ink outline already work on dark.
 
 ## Open questions
+
+Both settled when it was built: the sticker shadow is a light grey in dark
+mode, which keeps the cut-out look, and the summary cards are a raised grey
+(`hero`), a step lighter than the other cards. Selected chips, keys and
+segments turn lime with ink text.
+
+One limit: the native splash follows the phone, not the app's setting, since
+it shows before any code runs. With the phone light and the app set to dark,
+the splash is light and the intro dark.
+
+What was open:
 
 - Sticker buttons are lime with an ink outline and an ink shadow. On a dark
   background the shadow disappears. Try a deeper lime or a light outline for
