@@ -24,6 +24,10 @@ a chalk-grey background.
 - **Grades are holds.** Each grade number (3–8) gets its own hold colour and
   silhouette, so you can tell routes apart by colour and shape, the way taped
   grades work at a gym.
+- **Font or V-scale.** Grades are shown in Font (6B) or the V-scale (V4),
+  set in Settings and V by default on phones set to the US or Canada.
+  Routes are always saved in Font, so switching changes nothing stored, and
+  a hold keeps its colour in both.
 - **Grade pyramid from holds.** In the log, every route is a small hold:
   solid ones are sent, dashed ones are still projects. The log can be
   filtered to a month or a year and stepped back through time, with the

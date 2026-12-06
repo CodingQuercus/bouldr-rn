@@ -9,7 +9,7 @@ what "done" means. Update the status here as work moves.
 | 2 | [Full-screen photo](02-fullscreen-photo.md) | Small | Done |
 | 3 | [Undo instead of confirming](03-undo.md) | Small–medium | Done |
 | 4 | [Backup: export and import](04-backup.md) | Medium | Done |
-| 5 | [V-scale grades](05-v-scale.md) | Medium | Planned |
+| 5 | [V-scale grades](05-v-scale.md) | Medium | Done |
 
 ## Order
 
@@ -26,6 +26,7 @@ in the other features is only built once. The rest can go in any order.
 - Full-screen photo
 - Undo instead of confirming
 - Backup: export and import
+- V-scale grades
 
 ## Considered and dropped
 
