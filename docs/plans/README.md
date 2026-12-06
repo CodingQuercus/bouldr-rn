@@ -21,7 +21,7 @@ in the other features is only built once. The rest can go in any order.
 - Attempts per project
 - Archive projects the gym took down
 - Log filtered by month or year
-- App icon, vector logo and launch intro
+- App icon, vector logo traced from the original, and launch intro
 
 ## Considered and dropped
 

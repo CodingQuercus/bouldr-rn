@@ -1,22 +1,56 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { color, font, holdColors } from '@/theme';
-import { HoldShape, shapeFor } from './Hold';
-import { StickFigure } from './StickFigure';
+import Svg, { Ellipse, G, Polygon } from 'react-native-svg';
+import { color, font, holdColors, type HoldColors } from '@/theme';
+import { FIGURE_BOX, StickFigure } from './StickFigure';
 
-/**
- * Layout of the logo in a 100×100 box: the climber in the middle, four holds
- * around him and the wordmark underneath. The splash image (scripts/make-icons.py)
- * draws the climber in the same spot, so the intro can grow the rest around it.
+type Pt = [number, number];
+type LogoHold = { colors: HoldColors; outline: Pt[]; facet: Pt[]; bolt: [number, number, number] };
+
+/*
+ * The original logo, traced in its own 512×512 space. scripts/make-icons.py has the
+ * same numbers for the app icon and splash; change them together.
  */
-export const LOGO_FIGURE = { left: 30, top: 9, width: 40 };
-
-const HOLDS = [
-  { grade: 3, shape: 4, left: 4, top: 7, size: 27, tilt: -18 },
-  { grade: 7, shape: 3, left: 70, top: 20, size: 23, tilt: 12 },
-  { grade: 6, shape: 5, left: 7, top: 43, size: 22, tilt: -8 },
-  { grade: 4, shape: 6, left: 69, top: 49, size: 23, tilt: 16 },
+const HOLDS: LogoHold[] = [
+  {
+    colors: holdColors[3],
+    outline: [[100, 82.5], [133.5, 70], [163, 83], [181.5, 120.5], [166.5, 155], [119, 165], [144, 212], [80, 152]],
+    facet: [[100, 82.5], [133.5, 70], [163, 83], [181.5, 120.5], [166.5, 155]],
+    bolt: [130, 125, -20],
+  },
+  {
+    colors: holdColors[7],
+    outline: [[359, 154], [406, 145], [434, 197.5], [415, 231], [392, 228], [375, 202], [327, 208]],
+    facet: [[359, 154], [406, 145], [431, 196]],
+    bolt: [390, 179, 12],
+  },
+  {
+    colors: holdColors[6],
+    outline: [[92.5, 237.5], [127.5, 230], [149, 254], [156, 289], [138, 321], [105, 329], [74, 310], [66, 268]],
+    facet: [[69, 264], [92.5, 237.5], [127.5, 230], [149, 254], [157.5, 290]],
+    bolt: [114, 281, 0],
+  },
+  {
+    colors: holdColors[4],
+    outline: [[382.5, 267.5], [417.5, 261], [441, 286], [441, 323], [411, 349], [387.5, 341], [345, 349], [356, 295]],
+    facet: [[382.5, 267.5], [417.5, 261], [441, 286], [439, 320], [367.5, 289]],
+    bolt: [402.5, 314, 8],
+  },
 ];
+
+/** Top-left of the climber's box in the logo. The splash image puts him in the same spot. */
+export const LOGO_FIGURE = { x: 199, y: 94 };
+const STROKE = 6;
+
+const pts = (p: Pt[]) => p.map(([x, y]) => `${x},${y}`).join(' ');
+
+function bounds(p: Pt[]) {
+  const xs = p.map((q) => q[0]);
+  const ys = p.map((q) => q[1]);
+  const x = Math.min(...xs) - STROKE;
+  const y = Math.min(...ys) - STROKE;
+  return { x, y, w: Math.max(...xs) + STROKE - x, h: Math.max(...ys) + STROKE - y };
+}
 
 type Props = {
   size: number;
@@ -28,7 +62,7 @@ type Props = {
 };
 
 export function Logo({ size, intro = false, play = false, onDone }: Props) {
-  const u = size / 100;
+  const u = size / 512;
   const holds = useRef(HOLDS.map(() => new Animated.Value(intro ? 0 : 1))).current;
   const word = useRef(new Animated.Value(intro ? 0 : 1)).current;
 
@@ -47,32 +81,39 @@ export function Logo({ size, intro = false, play = false, onDone }: Props) {
 
   return (
     <View style={{ width: size, height: size }} accessible accessibilityRole="image" accessibilityLabel="BouldR">
-      {HOLDS.map((h, i) => (
-        <Animated.View
-          key={h.grade}
-          style={{
-            position: 'absolute',
-            left: h.left * u,
-            top: h.top * u,
-            transform: [{ scale: holds[i] }, { rotate: `${h.tilt}deg` }],
-          }}
-        >
-          <HoldShape size={h.size * u} colors={holdColors[h.grade]} shape={shapeFor(h.shape)} bolt />
-        </Animated.View>
-      ))}
-      <View style={{ position: 'absolute', left: LOGO_FIGURE.left * u, top: LOGO_FIGURE.top * u }}>
-        <StickFigure size={LOGO_FIGURE.width * u} />
+      {HOLDS.map((h, i) => {
+        // Each hold is its own little drawing, so it can pop in around its own centre.
+        const b = bounds(h.outline);
+        const [bx, by, rot] = h.bolt;
+        return (
+          <Animated.View key={i} style={{ position: 'absolute', left: b.x * u, top: b.y * u, transform: [{ scale: holds[i] }] }}>
+            <Svg width={b.w * u} height={b.h * u} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`}>
+              <Polygon points={pts(h.outline)} fill={h.colors.light} />
+              <Polygon points={pts(h.facet)} fill={h.colors.dark} />
+              <Polygon points={pts(h.outline)} fill="none" stroke={h.colors.outline} strokeWidth={STROKE} strokeLinejoin="miter" />
+              <G transform={`rotate(${rot} ${bx} ${by})`}>
+                <Ellipse cx={bx} cy={by} rx={19} ry={12} fill="#B9B9B9" />
+                <Ellipse cx={bx} cy={by - 0.5} rx={13.5} ry={7.5} fill="#F4F4F4" />
+              </G>
+            </Svg>
+          </Animated.View>
+        );
+      })}
+      <View style={{ position: 'absolute', left: LOGO_FIGURE.x * u, top: LOGO_FIGURE.y * u }}>
+        <StickFigure size={FIGURE_BOX.width * u} />
       </View>
       <Animated.Text
         allowFontScaling={false}
         style={[
           styles.word,
           {
-            top: 69 * u,
-            fontSize: 19 * u,
-            lineHeight: 22 * u,
+            top: 346 * u,
+            fontSize: 97 * u,
+            lineHeight: 112 * u,
+            textShadowOffset: { width: 3 * u, height: 5 * u },
+            textShadowRadius: 4 * u,
             opacity: word,
-            transform: [{ translateY: word.interpolate({ inputRange: [0, 1], outputRange: [6 * u, 0] }) }],
+            transform: [{ translateY: word.interpolate({ inputRange: [0, 1], outputRange: [30 * u, 0] }) }],
           },
         ]}
       >
@@ -83,5 +124,13 @@ export function Logo({ size, intro = false, play = false, onDone }: Props) {
 }
 
 const styles = StyleSheet.create({
-  word: { position: 'absolute', left: 0, right: 0, textAlign: 'center', fontFamily: font.display, color: color.ink },
+  word: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    fontFamily: font.display,
+    color: color.ink,
+    textShadowColor: 'rgba(0,0,0,0.22)',
+  },
 });

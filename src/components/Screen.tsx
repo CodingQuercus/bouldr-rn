@@ -28,7 +28,7 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
         <View style={styles.sceneHold2}>
           <HoldShape size={44} colors={holdColors[6]} bolt />
         </View>
-        <StickFigure size={104} />
+        <StickFigure size={76} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyBody}>{body}</Text>
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: font.display, fontSize: 44, lineHeight: 50, color: color.ink },
   empty: { alignItems: 'center', paddingHorizontal: 36, paddingTop: 24 },
   scene: { width: 200, height: 170, alignItems: 'center', justifyContent: 'flex-end', marginBottom: 18 },
-  sceneHold: { position: 'absolute', right: 12, top: -14 },
+  sceneHold: { position: 'absolute', right: 28, top: -6 },
   sceneHold2: { position: 'absolute', left: 18, top: 40, transform: [{ rotate: '-18deg' }] },
   emptyTitle: { fontFamily: font.display, fontSize: 28, color: color.ink, textAlign: 'center' },
   emptyBody: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.inkSoft, textAlign: 'center', marginTop: 8 },
