@@ -22,7 +22,7 @@ Swedish ("fota" as a verb is fine).
 ## Capitals and full stops
 
 - Sentence case everywhere: "Hardest project", "Mark as sent". Text that
-  continues a number stays lowercase: "3 projects in progress".
+  continues a number stays lowercase, on the same line: "3 projects", "1 send".
 - Labels, buttons, chips, titles and headings have no full stop.
 - Full sentences end with one: hints, empty states, alert messages, the
   sent line ("Sent on attempt 10, after 12 days.").

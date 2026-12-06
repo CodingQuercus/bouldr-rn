@@ -9,9 +9,9 @@ import { GradeHold } from '@/components/Hold';
 import { Icon } from '@/components/Icon';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
-import { daysSince, formatDay } from '@/lib/dates';
+import { formatDay } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
-import { byRank, routeTitle, useRoutes } from '@/lib/store';
+import { byRank, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { useUndoBarHeight } from '@/lib/undo';
 import { useGradeScale } from '@/lib/gradeScale';
@@ -19,7 +19,7 @@ import { font } from '@/theme';
 
 type Sort = 'newest' | 'hardest';
 
-/** Start screen: the problems you're working on. */
+/** Start screen: the routes you're working on. */
 export default function ProjectsScreen() {
   const { c } = useTheme();
   const styles = useStyles();
@@ -38,10 +38,6 @@ export default function ProjectsScreen() {
 
   const sorted = useMemo(() => (sort === 'hardest' ? [...projects].sort(byRank) : projects), [projects, sort]);
   const hardest = useMemo(() => [...projects].sort(byRank)[0], [projects]);
-  const oldest = useMemo(
-    () => projects.reduce<(typeof projects)[number] | undefined>((o, r) => (!o || r.createdAt < o.createdAt ? r : o), undefined),
-    [projects],
-  );
 
   if (!ready) return <SafeAreaView style={styles.screen} edges={['top']} />;
 
@@ -58,20 +54,15 @@ export default function ProjectsScreen() {
             {projects.length > 0 && hardest && (
               <View style={styles.hero}>
                 <View style={styles.heroText}>
-                  <View accessible accessibilityLabel={`${projects.length} ${t.projects.inProgress(projects.length)}`}>
+                  {/* "3 projects" on one row, read as one element. The list below already runs newest to oldest. */}
+                  <View style={styles.count} accessible accessibilityLabel={`${projects.length} ${t.projects.count(projects.length)}`}>
                     <Text maxFontSizeMultiplier={1.2} style={styles.heroBig}>
                       {projects.length}
                     </Text>
                     <Text maxFontSizeMultiplier={1.6} style={styles.heroLabel}>
-                      {t.projects.inProgress(projects.length)}
+                      {t.projects.count(projects.length)}
                     </Text>
                   </View>
-                  {oldest && (
-                    <Text style={styles.heroSub} maxFontSizeMultiplier={1.8}>
-                      {t.projects.longest}
-                      <Text style={styles.heroStrong}>{routeTitle(oldest) || show(oldest.grade)}</Text>, {t.projects.days(daysSince(oldest.createdAt))}
-                    </Text>
-                  )}
                 </View>
                 <Pressable
                   style={({ pressed }) => [styles.heroHold, pressed && { opacity: 0.6 }]}
@@ -152,11 +143,11 @@ const useStyles = makeStyles((c) => ({
     flexDirection: 'row',
     minHeight: 132,
   },
-  heroText: { flex: 1, paddingRight: 8 },
-  heroBig: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: c.lime },
-  heroLabel: { fontFamily: font.semibold, fontSize: 16, color: c.heroText, marginTop: -2 },
-  heroSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
-  heroStrong: { fontFamily: font.semibold, color: c.heroText },
+  heroText: { flex: 1, paddingRight: 8, justifyContent: 'center' },
+  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  // The count is the card's only line, so it's drawn big enough to weigh as much as the hold.
+  heroBig: { fontFamily: font.display, fontSize: 96, lineHeight: 100, color: c.lime },
+  heroLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 },

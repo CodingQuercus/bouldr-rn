@@ -127,8 +127,8 @@ export default function LogScreen() {
                           <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => setKey(shiftKey(kind, key, 1))} />
                         )}
                       </View>
-                      {/* One element for VoiceOver: "7 sends", not "7" and then "sends". */}
-                      <View accessible accessibilityLabel={`${inPeriod.length} ${t.log.sends(inPeriod.length)}`}>
+                      {/* "7 sends" on one row, and one element for VoiceOver. */}
+                      <View style={styles.count} accessible accessibilityLabel={`${inPeriod.length} ${t.log.sends(inPeriod.length)}`}>
                         <Animated.Text maxFontSizeMultiplier={1.2} style={[styles.big, { transform: [{ scale: bump }] }]}>
                           {inPeriod.length}
                         </Animated.Text>
@@ -229,8 +229,9 @@ const useStyles = makeStyles((c) => ({
   period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   periodText: { fontFamily: font.semibold, fontSize: 14, color: c.heroText, flexShrink: 1 },
   step: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.heroStep, alignItems: 'center', justifyContent: 'center' },
-  big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: c.lime, alignSelf: 'flex-start' },
-  bigLabel: { fontFamily: font.semibold, fontSize: 16, color: c.heroText, marginTop: -2 },
+  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: c.lime },
+  bigLabel: { fontFamily: font.semibold, fontSize: 20, color: c.heroText },
   sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },

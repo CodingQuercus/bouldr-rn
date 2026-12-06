@@ -20,9 +20,8 @@ const en = {
   },
   projects: {
     title: 'Projects',
-    inProgress: (n: number): string => (n === 1 ? 'project in progress' : 'projects in progress'),
-    longest: 'Oldest: ',
-    days: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+    /** Follows the number on the summary card: "3 projects". */
+    count: (n: number): string => (n === 1 ? 'project' : 'projects'),
     hardest: 'Hardest project',
     /** Read out for the big hold; it opens that route. */
     hardestA11y: (g: string) => `Hardest project: ${g}`,
@@ -203,9 +202,7 @@ const sv: Strings = {
   },
   projects: {
     title: 'Projekt',
-    inProgress: () => 'projekt på gång',
-    longest: 'Äldst: ',
-    days: (n) => (n === 1 ? '1 dag' : `${n} dagar`),
+    count: () => 'projekt',
     hardest: 'Svåraste projekt',
     hardestA11y: (g) => `Svåraste projekt: ${g}`,
     newest: 'Nyast',
