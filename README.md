@@ -49,6 +49,8 @@ a chalk-grey background.
   file and open the share sheet, so it can go to Files, a cloud drive or
   AirDrop. Importing a backup shows what's in it and asks before replacing
   what's in the app.
+- **VoiceOver and large text.** Summaries, the pyramid and the charts read
+  as whole sentences, and the layout holds up at the largest text sizes.
 - **Sticker buttons.** The main actions are lime with an ink outline and a
   hard offset shadow, like the wordmark.
 - **Full-screen photo.** Tap a route's photo to see all of it on black, to

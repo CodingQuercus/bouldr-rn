@@ -11,6 +11,7 @@ what "done" means. Update the status here as work moves.
 | 4 | [Backup: export and import](04-backup.md) | Medium | Done |
 | 5 | [V-scale grades](05-v-scale.md) | Medium | Done |
 | 6 | [Grade progress](06-grade-progress.md) | Small–medium | Done |
+| 7 | [Accessibility: VoiceOver and large text](07-accessibility.md) | Medium | Done on iOS |
 
 ## Order
 
@@ -29,6 +30,7 @@ in the other features is only built once. The rest can go in any order.
 - Backup: export and import
 - V-scale grades
 - Grade progress
+- VoiceOver labels and large text (iOS)
 
 ## Considered and dropped
 
