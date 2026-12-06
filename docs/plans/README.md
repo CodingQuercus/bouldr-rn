@@ -13,6 +13,7 @@ what "done" means. Update the status here as work moves.
 | 6 | [Grade progress](06-grade-progress.md) | Small–medium | Done |
 | 7 | [Accessibility: VoiceOver and large text](07-accessibility.md) | Medium | Done on iOS |
 | 8 | [The send moment](08-send-moment.md) | Small | Done |
+| 9 | [Wording pass](../voice.md) | Small | Done |
 
 ## Order
 
@@ -33,6 +34,7 @@ in the other features is only built once. The rest can go in any order.
 - Grade progress
 - VoiceOver labels and large text (iOS)
 - The send moment
+- One voice in English and Swedish, written down in [voice.md](../voice.md)
 
 ## Considered and dropped
 
