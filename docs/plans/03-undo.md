@@ -1,5 +1,20 @@
 # Undo instead of confirming
 
+**Status: done.** The bar and `useUndo()` are in `src/lib/undo.tsx`; soft
+delete, restore and purge are in `src/lib/store.tsx`. Tried in the iOS
+simulator in light and dark mode. Not tried yet: VoiceOver on a real phone,
+and Android.
+
+What changed from the plan:
+
+- Archiving now goes back to the projects list, like delete does, so the bar
+  shows where the route disappeared from. Before, the route screen stayed
+  open with an "archived" chip.
+- With VoiceOver or TalkBack on, the bar stays up for 15 seconds instead of 5,
+  so there's time to swipe to Undo.
+- The New route button moves up while the bar is showing, so the bar doesn't
+  cover it.
+
 ## Why
 
 Deleting a route asks "Delete route?" first. That friction is there to
@@ -21,8 +36,8 @@ also catches mistakes you only notice afterwards.
 
 ## Open questions
 
-- Should "Mark as sent" also show an undo? The route screen already offers
-  "Move back to projects", so probably not.
+- Should "Mark as sent" also show an undo? **No.** The route screen stays open
+  after sending and shows "Move back to projects" right there.
 
 ## Done when
 
