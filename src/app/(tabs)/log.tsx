@@ -128,7 +128,7 @@ export default function LogScreen() {
                     </View>
                     {best && (
                       <View style={styles.heroHold}>
-                        <GradeHold grade={best} size={104} tilt={10} />
+                        <GradeHold grade={best} size={88} tilt={10} />
                         <Text style={styles.heroHoldLabel}>{t.log.hardest}</Text>
                       </View>
                     )}
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: color.lime, alignSelf: 'flex-start' },
   bigLabel: { fontFamily: font.semibold, fontSize: 16, color: '#FFFFFF', marginTop: -2 },
   sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#B4B4B0', marginTop: 10 },
-  heroHold: { width: 110, alignItems: 'center', marginTop: -40, marginRight: -6 },
+  heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0', marginTop: 4 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#3A3A3A', marginVertical: 16 },
   caption: { fontFamily: font.regular, fontSize: 12, color: '#8D8D8A', marginTop: 12 },

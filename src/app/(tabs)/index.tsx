@@ -53,7 +53,7 @@ export default function ProjectsScreen() {
                   )}
                 </View>
                 <View style={styles.heroHold}>
-                  <GradeHold grade={hardest.grade} size={104} tilt={-10} />
+                  <GradeHold grade={hardest.grade} size={88} tilt={-10} />
                   <Text style={styles.heroHoldLabel}>{t.projects.hardest}</Text>
                 </View>
               </View>
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   heroLabel: { fontFamily: font.semibold, fontSize: 16, color: '#FFFFFF', marginTop: -2 },
   heroSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#B4B4B0', marginTop: 10 },
   heroStrong: { fontFamily: font.semibold, color: '#FFFFFF' },
-  heroHold: { width: 110, alignItems: 'center', marginTop: -40, marginRight: -6 },
+  heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0', marginTop: 4 },
   sortRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
   archived: {
