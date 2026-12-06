@@ -51,7 +51,8 @@ a chalk-grey background.
 - **Backup.** Settings can export everything, photos included, to one JSON
   file and open the share sheet, so it can go to Files, a cloud drive or
   AirDrop. Importing a backup shows what's in it and asks before replacing
-  what's in the app.
+  what's in the app. When there's no backup, or the last one is over a month
+  old, Settings says so: the log only lives on the phone.
 - **VoiceOver and large text.** Summaries, the pyramid and the charts read
   as whole sentences, and the layout holds up at the largest text sizes.
 - **Sticker buttons.** The main actions are lime with an ink outline and a
@@ -99,8 +100,9 @@ npx expo start
 ```
 
 Scan the QR code with the Expo Go app on your phone, or press `i` to open the
-iOS simulator. To try the app without a climbing history, go to
-**Settings → Add example routes**.
+iOS simulator. To try the app without a climbing history, tap **Try it with
+example routes** on the empty Projects screen. It only shows while the app
+has no routes, so made-up routes never mix into a real log.
 
 ## History
 

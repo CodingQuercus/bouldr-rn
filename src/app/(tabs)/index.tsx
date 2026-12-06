@@ -23,7 +23,7 @@ type Sort = 'newest' | 'hardest';
 export default function ProjectsScreen() {
   const { c } = useTheme();
   const styles = useStyles();
-  const { projects, archived, ready, attemptTotal } = useRoutes();
+  const { routes, projects, archived, ready, attemptTotal, addExamples } = useRoutes();
   const [sort, setSort] = useState<Sort>('newest');
   const { t, lang } = useI18n();
   const { show } = useGradeScale();
@@ -98,7 +98,13 @@ export default function ProjectsScreen() {
           <EmptyState
             title={t.projects.emptyTitle}
             body={t.projects.emptyBody}
-            action={<Button label={t.projects.newRoute} icon="plus" onPress={() => router.push('/new')} />}
+            action={
+              <View style={{ gap: 10 }}>
+                <Button label={t.projects.newRoute} icon="plus" onPress={() => router.push('/new')} />
+                {/* Only on a brand-new app: made-up routes would mix into a real log. */}
+                {routes.length === 0 && <Button label={t.projects.tryExamples} variant="plain" onPress={() => addExamples(lang)} />}
+              </View>
+            }
           />
         }
         ListFooterComponent={
