@@ -54,6 +54,8 @@ const en = {
     emptyTitle: 'No sends yet',
     emptyBody: 'When you mark a project as sent it shows up here, grouped by month.',
     toProjects: 'Go to projects',
+    progressTitle: 'Hardest per month',
+    progress: (from: string, to: string) => `From ${from} to ${to}`,
   },
   undo: {
     action: 'Undo',
@@ -223,6 +225,8 @@ const sv: Strings = {
     emptyTitle: 'Inga toppningar än',
     emptyBody: 'När du markerar ett projekt som toppat hamnar det här, sorterat efter månad.',
     toProjects: 'Till projekten',
+    progressTitle: 'Svårast per månad',
+    progress: (from, to) => `Från ${from} till ${to}`,
   },
   undo: {
     action: 'Ångra',

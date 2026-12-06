@@ -67,3 +67,15 @@ export function daysAgo(n: number): string {
   const p = (x: number) => String(x).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+/** "Dec" / "dec" for a YYYY-MM or YYYY-MM-DD, for chart labels. */
+export function shortMonth(day: string, lang: Lang): string {
+  return months[lang][parts(day).m - 1].slice(0, 3);
+}
+
+/** A YYYY-MM moved a number of months forward or back. */
+export function shiftMonth(ym: string, delta: number): string {
+  const { y, m } = parts(ym);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}

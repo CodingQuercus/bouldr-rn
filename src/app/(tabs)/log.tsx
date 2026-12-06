@@ -6,6 +6,7 @@ import { Button } from '@/components/Button';
 import { FilterChip } from '@/components/FilterChip';
 import { GradeHold } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
+import { Progress } from '@/components/Progress';
 import { Pyramid } from '@/components/Pyramid';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
@@ -145,6 +146,7 @@ export default function LogScreen() {
                     </>
                   )}
                 </View>
+                {kind !== 'month' && <Progress sends={sends} kind={kind} year={kind === 'year' ? key : undefined} />}
               </>
             )}
           </View>
