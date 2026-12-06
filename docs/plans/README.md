@@ -1,0 +1,34 @@
+# Feature plans
+
+One file per feature: what it's for, how to build it, the open questions and
+what "done" means. Update the status here as work moves.
+
+| # | Feature | Size | Status |
+|---|---------|------|--------|
+| 1 | [Dark mode](01-dark-mode.md) | Large | Planned |
+| 2 | [Full-screen photo](02-fullscreen-photo.md) | Small | Planned |
+| 3 | [Undo instead of confirming](03-undo.md) | Small–medium | Planned |
+| 4 | [Backup: export and import](04-backup.md) | Medium | Planned |
+| 5 | [V-scale grades](05-v-scale.md) | Medium | Planned |
+
+## Order
+
+Dark mode goes first. It changes how every screen gets its colours, so new UI
+in the other features is only built once. The rest can go in any order.
+
+## Already done
+
+- Attempts per project
+- Archive projects the gym took down
+- Log filtered by month or year
+- App icon, vector logo and launch intro
+
+## Considered and dropped
+
+- **Drawing the beta on the photo.** Placing holds and ordering moves is a lot
+  of work at the wall, video does it better, and routes get reset within weeks.
+  The notes field covers most of it.
+- **Session view.** The app only logs projects, not every climb, so a session
+  summary would show a slice of the session as if it were the whole thing.
+- **Home screen widgets.** Need native code in Expo, and logging is already one
+  or two taps.
