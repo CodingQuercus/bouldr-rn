@@ -19,7 +19,7 @@ const en = {
     inProgress: (n: number): string => (n === 1 ? 'project in progress' : 'projects in progress'),
     longest: 'Oldest: ',
     days: (n: number) => (n === 1 ? '1 day' : `${n} days`),
-    hardest: 'hardest project',
+    hardest: 'Hardest project',
     /** Read out for the big hold; it opens that route. */
     hardestA11y: (g: string) => `Hardest project: ${g}`,
     newest: 'Newest',
@@ -39,7 +39,7 @@ const en = {
   log: {
     title: 'Log',
     sends: (n: number): string => (n === 1 ? 'send' : 'sends'),
-    hardest: 'hardest send',
+    hardest: 'Hardest send',
     hardestA11y: (g: string) => `Hardest send: ${g}`,
     caption: 'Solid holds are sends, dashed ones are projects.',
     allTime: 'All time',
@@ -195,7 +195,7 @@ const sv: Strings = {
     inProgress: () => 'projekt på gång',
     longest: 'Längst kvar: ',
     days: (n) => (n === 1 ? '1 dag' : `${n} dagar`),
-    hardest: 'svåraste projekt',
+    hardest: 'Svåraste projekt',
     hardestA11y: (g) => `Svåraste projekt: ${g}`,
     newest: 'Nyast',
     hardestSort: 'Svårast',
@@ -214,7 +214,7 @@ const sv: Strings = {
   log: {
     title: 'Loggbok',
     sends: () => 'toppade',
-    hardest: 'svåraste topp',
+    hardest: 'Svåraste topp',
     hardestA11y: (g) => `Svåraste topp: ${g}`,
     caption: 'Fyllda grepp är toppade, streckade är projekt.',
     allTime: 'Totalt',
