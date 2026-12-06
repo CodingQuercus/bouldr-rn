@@ -7,6 +7,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Intro } from '@/components/Intro';
 import { migrate } from '@/lib/db';
+import { GradeScaleProvider } from '@/lib/gradeScale';
 import { LanguageProvider } from '@/lib/i18n';
 import { RoutesProvider } from '@/lib/store';
 import { ThemeProvider, useTheme } from '@/lib/theme';
@@ -38,16 +39,18 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <Root>
-          <SQLiteProvider databaseName="bouldr.db" onInit={migrate}>
-            <RoutesProvider>
-              <UndoProvider>
-                <AppStack />
-              </UndoProvider>
-            </RoutesProvider>
-          </SQLiteProvider>
-          {!introDone && <Intro onReady={hideSplash} onDone={finishIntro} />}
-        </Root>
+        <GradeScaleProvider>
+          <Root>
+            <SQLiteProvider databaseName="bouldr.db" onInit={migrate}>
+              <RoutesProvider>
+                <UndoProvider>
+                  <AppStack />
+                </UndoProvider>
+              </RoutesProvider>
+            </SQLiteProvider>
+            {!introDone && <Intro onReady={hideSplash} onDone={finishIntro} />}
+          </Root>
+        </GradeScaleProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

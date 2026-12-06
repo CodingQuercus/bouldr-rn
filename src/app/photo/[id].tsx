@@ -16,6 +16,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Icon } from '@/components/Icon';
+import { useGradeScale } from '@/lib/gradeScale';
 import { useI18n } from '@/lib/i18n';
 import { imageUri } from '@/lib/images';
 import { routeTitle, useRoutes } from '@/lib/store';
@@ -38,6 +39,7 @@ export default function PhotoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { get } = useRoutes();
   const { t } = useI18n();
+  const { show } = useGradeScale();
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
   const route = get(Number(id));
@@ -171,7 +173,7 @@ export default function PhotoScreen() {
   // The black fades as the photo is pulled down, showing the route underneath.
   const backdropStyle = useAnimatedStyle(() => ({ opacity: 1 - Math.min(drop.value / 400, 0.8) }));
 
-  const label = route ? t.photo.label(routeTitle(route) || t.common.grade(route.grade || '?')) : '';
+  const label = route ? t.photo.label(routeTitle(route) || t.common.grade(show(route.grade) || '?')) : '';
 
   return (
     <GestureHandlerRootView style={styles.root}>

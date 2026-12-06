@@ -14,6 +14,7 @@ import { useI18n } from '@/lib/i18n';
 import { byRank, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { useUndoBarHeight } from '@/lib/undo';
+import { useGradeScale } from '@/lib/gradeScale';
 import { font } from '@/theme';
 
 type Sort = 'newest' | 'hardest';
@@ -25,6 +26,7 @@ export default function ProjectsScreen() {
   const { projects, archived, ready, attemptTotal } = useRoutes();
   const [sort, setSort] = useState<Sort>('newest');
   const { t, lang } = useI18n();
+  const { show } = useGradeScale();
 
   // The New route button rises above the undo bar while it's up.
   const barHeight = useUndoBarHeight();
@@ -61,7 +63,7 @@ export default function ProjectsScreen() {
                   {oldest && (
                     <Text style={styles.heroSub} numberOfLines={2}>
                       {t.projects.longest}
-                      <Text style={styles.heroStrong}>{routeTitle(oldest) || oldest.grade}</Text>, {t.projects.days(daysSince(oldest.createdAt))}
+                      <Text style={styles.heroStrong}>{routeTitle(oldest) || show(oldest.grade)}</Text>, {t.projects.days(daysSince(oldest.createdAt))}
                     </Text>
                   )}
                 </View>

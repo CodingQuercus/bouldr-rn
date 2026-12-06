@@ -14,6 +14,7 @@ import { imageUri } from '@/lib/images';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { useUndo } from '@/lib/undo';
+import { useGradeScale } from '@/lib/gradeScale';
 import { font } from '@/theme';
 
 /**
@@ -26,6 +27,7 @@ export default function RouteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { get, setSent, setArchived, remove, restore, purge, sessions, logAttempt } = useRoutes();
   const undo = useUndo();
+  const { show } = useGradeScale();
   // After a delete the route is gone from the store while this screen is still sliding away:
   // keep drawing the last one we had instead of a blank screen.
   const found = get(Number(id));
@@ -84,7 +86,7 @@ export default function RouteDetailScreen() {
             <Pressable
               onPress={() => router.push(`/photo/${route.id}`)}
               accessibilityRole="imagebutton"
-              accessibilityLabel={t.photo.label(title || t.common.grade(route.grade || '?'))}
+              accessibilityLabel={t.photo.label(title || t.common.grade(show(route.grade) || '?'))}
               accessibilityHint={t.photo.open}
               style={({ pressed }) => pressed && { opacity: 0.85 }}
             >

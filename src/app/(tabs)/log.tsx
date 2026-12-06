@@ -12,6 +12,7 @@ import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { formatDay, formatMonth, monthName, today } from '@/lib/dates';
 import type { Route } from '@/lib/db';
 import { hardest } from '@/lib/grade';
+import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { pyramid, useRoutes } from '@/lib/store';
@@ -60,7 +61,8 @@ export default function LogScreen() {
   const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
   const flashes = inPeriod.filter((r) => attemptTotal(r.id) === 1).length;
   // Open projects are only drawn when the period is still going.
-  const rows = useMemo(() => pyramid(isCurrent ? [...inPeriod, ...projects] : inPeriod), [inPeriod, projects, isCurrent]);
+  const { scale } = useGradeScale();
+  const rows = useMemo(() => pyramid(isCurrent ? [...inPeriod, ...projects] : inPeriod, scale), [inPeriod, projects, isCurrent, scale]);
 
   const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
   const inline = (k: string) => (kind === 'month' ? monthName(`${k}-01`, lang) : k);

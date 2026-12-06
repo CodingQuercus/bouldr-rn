@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { RouteInput } from '@/lib/db';
-import { buildGrade, gradeLetters, gradeNumbers, parseGrade, type GradeLetter } from '@/lib/grade';
+import { buildGrade, fontToV, gradeLetters, gradeNumbers, parseGrade, vGrades, vToFont, type GradeLetter, type VGrade } from '@/lib/grade';
+import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { imageUri, storeImage } from '@/lib/images';
@@ -43,6 +44,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   const { t } = useI18n();
+  const { scale } = useGradeScale();
   const start = parseGrade(initial?.grade ?? '');
   const [number, setNumber] = useState<number | null>(start.number);
   const [letter, setLetter] = useState<GradeLetter | null>(start.letter);
@@ -54,6 +56,17 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
   const [saving, setSaving] = useState(false);
 
   const grade = buildGrade({ number, letter, plus });
+
+  // In V mode a V grade is picked and its Font grade stored. An untouched grade stays as it was.
+  const pickV = (v: VGrade) => {
+    const f = parseGrade(vToFont(v));
+    tick();
+    setNumber(f.number);
+    setLetter(f.letter);
+    setPlus(f.plus);
+    setGradeError(false);
+  };
+  const activeV = number == null ? null : fontToV(grade);
   const photoUri = photo?.kind === 'stored' ? imageUri(photo.name) : photo?.uri ?? null;
 
   const pick = async (source: 'camera' | 'library') => {
@@ -114,34 +127,56 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
           </View>
 
           <Label text={t.form.grade} />
-          <View style={styles.numbers}>
-            {gradeNumbers.map((n) => {
-              const active = n === number;
-              return (
-                <Pressable
-                  key={n}
-                  onPress={() => {
-                    tick();
-                    setNumber(n);
-                    setGradeError(false);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t.common.grade(String(n))}
-                  accessibilityState={{ selected: active }}
-                  style={[styles.numberKey, number != null && !active && { opacity: 0.35 }, active && styles.numberActive]}
-                >
-                  <GradeHold grade={String(n)} size={48} />
-                </Pressable>
-              );
-            })}
-          </View>
-          <View style={styles.letters}>
-            {gradeLetters.map((l) => (
-              <Key key={l} label={l} active={letter === l} onPress={() => (tick(), setLetter(letter === l ? null : l))} />
-            ))}
-            <View style={{ width: 8 }} />
-            <Key label="+" active={plus} onPress={() => (tick(), setPlus(!plus))} />
-          </View>
+          {scale === 'v' ? (
+            <View style={styles.vGrid}>
+              {vGrades.map((v) => {
+                const active = v === activeV;
+                return (
+                  <Pressable
+                    key={v}
+                    onPress={() => pickV(v)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.common.grade(v)}
+                    accessibilityState={{ selected: active }}
+                    style={[styles.numberKey, activeV != null && !active && { opacity: 0.35 }, active && styles.numberActive]}
+                  >
+                    <GradeHold grade={vToFont(v)} size={48} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : (
+            <>
+              <View style={styles.numbers}>
+                {gradeNumbers.map((n) => {
+                  const active = n === number;
+                  return (
+                    <Pressable
+                      key={n}
+                      onPress={() => {
+                        tick();
+                        setNumber(n);
+                        setGradeError(false);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={t.common.grade(String(n))}
+                      accessibilityState={{ selected: active }}
+                      style={[styles.numberKey, number != null && !active && { opacity: 0.35 }, active && styles.numberActive]}
+                    >
+                      <GradeHold grade={String(n)} size={48} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={styles.letters}>
+                {gradeLetters.map((l) => (
+                  <Key key={l} label={l} active={letter === l} onPress={() => (tick(), setLetter(letter === l ? null : l))} />
+                ))}
+                <View style={{ width: 8 }} />
+                <Key label="+" active={plus} onPress={() => (tick(), setPlus(!plus))} />
+              </View>
+            </>
+          )}
           {gradeError && <Text style={styles.error}>{t.form.gradeError}</Text>}
 
           <Label text={t.form.name} optional={t.form.optional} />
@@ -252,6 +287,7 @@ const useStyles = makeStyles((c) => ({
   label: { fontFamily: font.semibold, fontSize: 14, color: c.text, marginTop: 22, marginBottom: 8 },
   optional: { fontFamily: font.regular, color: c.muted },
   numbers: { flexDirection: 'row', justifyContent: 'space-between' },
+  vGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
   numberKey: { padding: 2, borderRadius: 14 },
   numberActive: { transform: [{ scale: 1.12 }] },
   letters: { flexDirection: 'row', gap: 8, marginTop: 12 },

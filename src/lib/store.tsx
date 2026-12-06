@@ -3,7 +3,7 @@ import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { daysAgo, today } from './dates';
 import type { AttemptRow, Route, RouteInput } from './db';
-import { gradeRank, parseGrade } from './grade';
+import { fontToV, gradeRank, parseGrade, vGrades, vToFont, type GradeScale } from './grade';
 import type { Lang } from './i18n';
 import { restoreBackup, writeBackup, type Backup } from './backup';
 import { deleteAllImages, deleteImage } from './images';
@@ -215,21 +215,41 @@ export function routeNoteBody(r: Pick<Route, 'name' | 'notes'>): string {
   return notes.split('\n').slice(1).join('\n').trim();
 }
 
-export type PyramidRow = { number: number; sent: number; projects: number };
+export type PyramidRow = {
+  /** The row's label: a grade number in Font (6), a V grade in V (V4). */
+  label: string;
+  /** Font grade number for the holds' colours and shape. */
+  colorNumber: number;
+  /** Higher is harder; rows are sorted by it. */
+  rank: number;
+  sent: number;
+  projects: number;
+};
 
-/** One row per grade number that has any route, hardest first. Archived projects are left out. */
-export function pyramid(routes: Route[]): PyramidRow[] {
-  const rows = new Map<number, PyramidRow>();
+/**
+ * One row per grade that has any route, hardest first: per grade number in Font, per V grade
+ * in V. Archived projects are left out.
+ */
+export function pyramid(routes: Route[], scale: GradeScale = 'font'): PyramidRow[] {
+  const rows = new Map<string, PyramidRow>();
   for (const r of routes) {
     if (r.archivedAt && !r.sentAt) continue;
     const n = parseGrade(r.grade).number;
     if (n == null) continue;
-    const row = rows.get(n) ?? { number: n, sent: 0, projects: 0 };
+    const v = scale === 'v' ? fontToV(r.grade) : null;
+    const label = v ?? String(n);
+    const row = rows.get(label) ?? {
+      label,
+      colorNumber: v ? parseGrade(vToFont(v)).number ?? n : n,
+      rank: v ? vGrades.indexOf(v) : n,
+      sent: 0,
+      projects: 0,
+    };
     if (r.sentAt) row.sent++;
     else row.projects++;
-    rows.set(n, row);
+    rows.set(label, row);
   }
-  return [...rows.values()].sort((a, b) => b.number - a.number);
+  return [...rows.values()].sort((a, b) => b.rank - a.rank);
 }
 
 export const byRank = (a: Route, b: Route) => gradeRank(b.grade) - gradeRank(a.grade);

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Ellipse, Polygon } from 'react-native-svg';
 import { parseGrade } from '@/lib/grade';
+import { useGradeScale } from '@/lib/gradeScale';
 import { useI18n } from '@/lib/i18n';
 import { makeStyles } from '@/lib/theme';
 import { font, holdBolt, holdColorsFor, type HoldColors } from '@/theme';
@@ -99,9 +100,11 @@ type GradeHoldProps = {
 export function GradeHold({ grade, size = 56, style, tilt = 0 }: GradeHoldProps) {
   const styles = useStyles();
   const { t } = useI18n();
+  const { show } = useGradeScale();
+  // Colour and shape come from the stored Font grade, so a route looks the same in either scale.
   const { number } = parseGrade(grade);
   const colors = holdColorsFor(number);
-  const label = grade || '?';
+  const label = show(grade) || '?';
   const fontSize = size * (label.length >= 3 ? 0.3 : label.length === 2 ? 0.36 : 0.44);
   return (
     <View style={[{ width: size, height: size }, style]} accessible accessibilityLabel={t.common.grade(label)}>

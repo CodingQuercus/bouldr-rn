@@ -10,6 +10,8 @@ import { ScreenTitle } from '@/components/Screen';
 import { BackupError, readBackup, summary } from '@/lib/backup';
 import { formatDay, today } from '@/lib/dates';
 import { success, tick } from '@/lib/haptics';
+import type { GradeScale } from '@/lib/grade';
+import { useGradeScale } from '@/lib/gradeScale';
 import { languageNames, useI18n, type LangPref } from '@/lib/i18n';
 import { useRoutes } from '@/lib/store';
 import { makeStyles, useTheme, type ThemePref } from '@/lib/theme';
@@ -24,6 +26,7 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const { t, lang, pref, systemLang, setPref } = useI18n();
   const theme = useTheme();
+  const grades = useGradeScale();
   const photos = routes.filter((r) => r.image).length;
 
   const confirmClear = () =>
@@ -82,6 +85,10 @@ export default function SettingsScreen() {
     { value: 'en', label: languageNames.en },
     { value: 'sv', label: languageNames.sv },
   ];
+  const scales: { value: GradeScale; label: string }[] = [
+    { value: 'font', label: t.settings.font },
+    { value: 'v', label: t.settings.vScale },
+  ];
   const modes: { value: ThemePref; label: string }[] = [
     { value: 'system', label: t.settings.system },
     { value: 'light', label: t.settings.light },
@@ -108,6 +115,10 @@ export default function SettingsScreen() {
         <Text style={styles.section}>{t.settings.appearance}</Text>
         <Segment options={modes} value={theme.pref} onChange={theme.setPref} />
         {theme.pref === 'system' && <Text style={styles.hint}>{t.settings.appearanceHint}</Text>}
+
+        <Text style={styles.section}>{t.settings.grades}</Text>
+        <Segment options={scales} value={grades.scale} onChange={grades.setScale} />
+        <Text style={styles.hint}>{t.settings.gradesHint}</Text>
 
         <Text style={styles.section}>{t.settings.yourData}</Text>
         <View style={styles.card}>

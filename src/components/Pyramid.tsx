@@ -12,20 +12,23 @@ export function Pyramid({ rows, ink, size = 22 }: { rows: PyramidRow[]; ink?: st
   const { c } = useTheme();
   const styles = useStyles();
   ink ??= c.heroText;
+  // V labels run to three characters (V10), and Jaro's V reads as a U, so they use the hold font.
+  const vLabels = rows.some((r) => r.label.startsWith('V'));
+  const labelWidth = vLabels ? 40 : 22;
   return (
     <View style={styles.wrap}>
       {rows.map((row) => {
-        const colors = holdColorsFor(row.number);
-        const shape = shapeFor(row.number);
+        const colors = holdColorsFor(row.colorNumber);
+        const shape = shapeFor(row.colorNumber);
         return (
-          <View key={row.number} style={styles.row}>
-            <Text style={[styles.label, { color: ink }]}>{row.number}</Text>
+          <View key={row.label} style={styles.row}>
+            <Text style={[styles.label, vLabels && styles.vLabel, { color: ink, width: labelWidth }]}>{row.label}</Text>
             <View style={styles.holds}>
               {Array.from({ length: row.sent }, (_, i) => (
                 <HoldShape key={`s${i}`} size={size} colors={colors} shape={shape} stroke={10} />
               ))}
               {Array.from({ length: row.projects }, (_, i) => (
-                <HoldShape key={`p${i}`} size={size} colors={colors} shape={shape} ghost stroke={10} ghostColor={row.number === 8 ? c.heroGhost : undefined} />
+                <HoldShape key={`p${i}`} size={size} colors={colors} shape={shape} ghost stroke={10} ghostColor={row.colorNumber === 8 ? c.heroGhost : undefined} />
               ))}
             </View>
           </View>
@@ -38,6 +41,7 @@ export function Pyramid({ rows, ink, size = 22 }: { rows: PyramidRow[]; ink?: st
 const useStyles = makeStyles((c) => ({
   wrap: { gap: 6 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  label: { fontFamily: font.display, fontSize: 18, width: 22 },
+  label: { fontFamily: font.display, fontSize: 18 },
+  vLabel: { fontFamily: font.grade, fontSize: 15, letterSpacing: -0.3 },
   holds: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, flex: 1 },
 }));
