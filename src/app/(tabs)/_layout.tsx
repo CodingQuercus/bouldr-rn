@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HoldShape } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
 import { useI18n, type Strings } from '@/lib/i18n';
-import { color, font } from '@/theme';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font } from '@/theme';
 
 const tabs: Record<string, { label: keyof Strings['tabs']; icon: IconName }> = {
   index: { label: 'projects', icon: 'projects' },
@@ -14,6 +15,8 @@ const tabs: Record<string, { label: keyof Strings['tabs']; icon: IconName }> = {
 
 /** Bottom menu. The active tab sits on a small lime hold. */
 function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const { c } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
   return (
@@ -39,12 +42,12 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
                 <View style={StyleSheet.absoluteFill}>
                   <HoldShape
                     size={44}
-                    colors={{ light: color.lime, dark: color.limeDeep, outline: color.ink }}
+                    colors={{ light: c.lime, dark: c.limeDeep, outline: c.ink }}
                     stroke={6}
                   />
                 </View>
               )}
-              <Icon name={tab.icon} size={22} tint={focused ? color.ink : color.muted} weight={focused ? 2.5 : 2} />
+              <Icon name={tab.icon} size={22} tint={focused ? c.text : c.muted} weight={focused ? 2.5 : 2} />
             </View>
             <Text style={[styles.label, focused && styles.labelActive]}>{label}</Text>
           </Pressable>
@@ -55,8 +58,9 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  const { c } = useTheme();
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.chalk } }}>
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="log" />
       <Tabs.Screen name="settings" />
@@ -64,16 +68,16 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   bar: {
     flexDirection: 'row',
-    backgroundColor: color.card,
+    backgroundColor: c.card,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.line,
+    borderTopColor: c.line,
     paddingTop: 8,
   },
   item: { flex: 1, alignItems: 'center', gap: 2 },
   iconWrap: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: font.medium, fontSize: 11, color: color.muted },
-  labelActive: { fontFamily: font.semibold, color: color.ink },
-});
+  label: { fontFamily: font.medium, fontSize: 11, color: c.muted },
+  labelActive: { fontFamily: font.semibold, color: c.text },
+}));

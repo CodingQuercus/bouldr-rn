@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { color, font } from '@/theme';
+import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font, type Palette } from '@/theme';
 import { Icon, type IconName } from './Icon';
 
 type Props = {
@@ -18,7 +19,9 @@ const SHADOW = 4;
  * shadow like the BouldR wordmark. It sinks into its shadow when pressed.
  */
 export function Button({ label, onPress, icon, variant = 'sticker', style, disabled }: Props) {
-  const v = variants[variant];
+  const { c } = useTheme();
+  const styles = useStyles();
+  const v = variants(c)[variant];
   const sticker = variant === 'sticker';
   return (
     <Pressable
@@ -48,21 +51,21 @@ export function Button({ label, onPress, icon, variant = 'sticker', style, disab
   );
 }
 
-const variants = {
-  sticker: { body: { backgroundColor: color.lime, borderWidth: 2.5, borderColor: color.ink }, text: color.ink },
-  ink: { body: { backgroundColor: color.ink }, text: '#FFFFFF' },
-  plain: { body: { backgroundColor: 'transparent' }, text: color.ink },
-  danger: { body: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: color.danger }, text: color.danger },
-} as const;
+const variants = (c: Palette) => ({
+  sticker: { body: { backgroundColor: c.lime, borderWidth: 2.5, borderColor: c.ink }, text: c.ink },
+  ink: { body: { backgroundColor: c.inverse }, text: c.onInverse },
+  plain: { body: { backgroundColor: 'transparent' }, text: c.text },
+  danger: { body: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: c.danger }, text: c.danger },
+});
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   shadow: {
     position: 'absolute',
     left: SHADOW,
     top: SHADOW,
     right: -SHADOW,
     bottom: -SHADOW,
-    backgroundColor: color.ink,
+    backgroundColor: c.stickerShadow,
   },
   body: {
     minHeight: 54,
@@ -74,4 +77,4 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   label: { fontFamily: font.semibold, fontSize: 16 },
-});
+}));

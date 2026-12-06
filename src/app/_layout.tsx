@@ -3,13 +3,13 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Intro } from '@/components/Intro';
 import { migrate } from '@/lib/db';
 import { LanguageProvider } from '@/lib/i18n';
 import { RoutesProvider } from '@/lib/store';
-import { color } from '@/theme';
+import { ThemeProvider, useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -35,22 +35,39 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <View style={{ flex: 1 }}>
+    <ThemeProvider>
       <LanguageProvider>
-        <SQLiteProvider databaseName="bouldr.db" onInit={migrate}>
-          <RoutesProvider>
-            <StatusBar style="dark" />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.chalk } }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="route/[id]" />
-              <Stack.Screen name="archived" />
-              <Stack.Screen name="new" options={{ presentation: 'modal' }} />
-              <Stack.Screen name="edit/[id]" options={{ presentation: 'modal' }} />
-            </Stack>
-          </RoutesProvider>
-        </SQLiteProvider>
-        {!introDone && <Intro onReady={hideSplash} onDone={finishIntro} />}
+        <Root>
+          <SQLiteProvider databaseName="bouldr.db" onInit={migrate}>
+            <RoutesProvider>
+              <AppStack />
+            </RoutesProvider>
+          </SQLiteProvider>
+          {!introDone && <Intro onReady={hideSplash} onDone={finishIntro} />}
+        </Root>
       </LanguageProvider>
-    </View>
+    </ThemeProvider>
+  );
+}
+
+/** The app's background behind everything, so no white shows between screens. */
+function Root({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>{children}</View>;
+}
+
+function AppStack() {
+  const { c, scheme } = useTheme();
+  return (
+    <>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="route/[id]" />
+        <Stack.Screen name="archived" />
+        <Stack.Screen name="new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit/[id]" options={{ presentation: 'modal' }} />
+      </Stack>
+    </>
   );
 }

@@ -18,7 +18,8 @@ import { buildGrade, gradeLetters, gradeNumbers, parseGrade, type GradeLetter } 
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { imageUri, storeImage } from '@/lib/images';
-import { color, font } from '@/theme';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font } from '@/theme';
 import { GradeHold } from './Hold';
 import { Icon, type IconName } from './Icon';
 
@@ -39,6 +40,8 @@ type Props = {
  * route needs; name, notes and photo are optional extras.
  */
 export function RouteForm({ title, initial, onCancel, footer }: Props) {
+  const { c } = useTheme();
+  const styles = useStyles();
   const { t } = useI18n();
   const start = parseGrade(initial?.grade ?? '');
   const [number, setNumber] = useState<number | null>(start.number);
@@ -146,7 +149,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
             value={name}
             onChangeText={setName}
             placeholder={t.form.namePlaceholder}
-            placeholderTextColor={color.muted}
+            placeholderTextColor={c.muted}
             style={styles.input}
             returnKeyType="next"
           />
@@ -156,7 +159,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
             value={notes}
             onChangeText={setNotes}
             placeholder={t.form.notesPlaceholder}
-            placeholderTextColor={color.muted}
+            placeholderTextColor={c.muted}
             style={[styles.input, styles.notes]}
             multiline
             textAlignVertical="top"
@@ -186,6 +189,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
 }
 
 function Label({ text, optional }: { text: string; optional?: string }) {
+  const styles = useStyles();
   return (
     <Text style={styles.label}>
       {text}
@@ -195,6 +199,7 @@ function Label({ text, optional }: { text: string; optional?: string }) {
 }
 
 function Key({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -208,6 +213,7 @@ function Key({ label, active, onPress }: { label: string; active: boolean; onPre
 }
 
 function PhotoButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.photoButton, pressed && { opacity: 0.7 }]} accessibilityRole="button">
       <Icon name={icon} size={22} />
@@ -217,7 +223,9 @@ function PhotoButton({ icon, label, onPress }: { icon: IconName; label: string; 
 }
 
 function SmallAction({ icon, label, onPress, danger }: { icon: IconName; label: string; onPress: () => void; danger?: boolean }) {
-  const tint = danger ? color.danger : color.ink;
+  const { c } = useTheme();
+  const styles = useStyles();
+  const tint = danger ? c.danger : c.text;
   return (
     <Pressable onPress={onPress} style={styles.smallAction} hitSlop={6} accessibilityRole="button">
       <Icon name={icon} size={18} tint={tint} />
@@ -226,8 +234,8 @@ function SmallAction({ icon, label, onPress, danger }: { icon: IconName; label: 
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.chalk },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -237,12 +245,12 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerSide: { width: 70 },
-  cancel: { fontFamily: font.medium, fontSize: 16, color: color.inkSoft },
-  headerTitle: { fontFamily: font.display, fontSize: 24, color: color.ink },
+  cancel: { fontFamily: font.medium, fontSize: 16, color: c.textSoft },
+  headerTitle: { fontFamily: font.display, fontSize: 24, color: c.text },
   content: { paddingHorizontal: 20, paddingBottom: 24 },
   preview: { alignItems: 'center', paddingVertical: 10 },
-  label: { fontFamily: font.semibold, fontSize: 14, color: color.ink, marginTop: 22, marginBottom: 8 },
-  optional: { fontFamily: font.regular, color: color.muted },
+  label: { fontFamily: font.semibold, fontSize: 14, color: c.text, marginTop: 22, marginBottom: 8 },
+  optional: { fontFamily: font.regular, color: c.muted },
   numbers: { flexDirection: 'row', justifyContent: 'space-between' },
   numberKey: { padding: 2, borderRadius: 14 },
   numberActive: { transform: [{ scale: 1.12 }] },
@@ -251,24 +259,24 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     borderRadius: 12,
-    backgroundColor: color.card,
+    backgroundColor: c.card,
     borderWidth: 1.5,
-    borderColor: color.line,
+    borderColor: c.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  keyActive: { backgroundColor: color.ink, borderColor: color.ink },
-  keyText: { fontFamily: font.grade, fontSize: 19, color: color.ink },
-  keyTextActive: { color: color.lime },
-  error: { fontFamily: font.medium, fontSize: 13, color: color.danger, marginTop: 8 },
+  keyActive: { backgroundColor: c.selected, borderColor: c.selected },
+  keyText: { fontFamily: font.grade, fontSize: 19, color: c.text },
+  keyTextActive: { color: c.onSelectedAccent },
+  error: { fontFamily: font.medium, fontSize: 13, color: c.danger, marginTop: 8 },
   input: {
-    backgroundColor: color.card,
+    backgroundColor: c.card,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 13,
     fontFamily: font.regular,
     fontSize: 16,
-    color: color.ink,
+    color: c.text,
   },
   notes: { minHeight: 96 },
   photoPick: { flexDirection: 'row', gap: 10 },
@@ -278,13 +286,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: '#C9C9C5',
+    borderColor: c.dash,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
-  photoButtonText: { fontFamily: font.medium, fontSize: 14, color: color.ink },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 16, backgroundColor: color.line },
+  photoButtonText: { fontFamily: font.medium, fontSize: 14, color: c.text },
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 16, backgroundColor: c.line },
   photoActions: { flexDirection: 'row', gap: 18, marginTop: 10 },
   smallAction: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   smallActionText: { fontFamily: font.medium, fontSize: 14 },
@@ -293,8 +301,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.line,
-    backgroundColor: color.chalk,
+    borderTopColor: c.line,
+    backgroundColor: c.bg,
     gap: 4,
   },
-});
+}));

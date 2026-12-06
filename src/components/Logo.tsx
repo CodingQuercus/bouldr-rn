@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
+import { useTheme } from '@/lib/theme';
 import { LOGO_CLIMBER, LOGO_HOLDS, LOGO_SIZE, LOGO_WORD } from './logoArt';
-import { logoPartXml } from './StickFigure';
+import { LOGO_INK, logoPartXml } from './StickFigure';
 
 type Props = {
   /** Width. The logo is a little wider than tall. */
@@ -23,10 +24,12 @@ export function Logo({ size, intro = false, play = false, onDone }: Props) {
   const u = size / LOGO_SIZE.width;
   const holds = useRef(LOGO_HOLDS.map(() => new Animated.Value(intro ? 0 : 1))).current;
   const word = useRef(new Animated.Value(intro ? 0 : 1)).current;
-  const xml = useMemo(
-    () => ({ climber: logoPartXml(LOGO_CLIMBER), holds: LOGO_HOLDS.map((h) => logoPartXml(h)), word: logoPartXml(LOGO_WORD) }),
-    [],
-  );
+  const { c } = useTheme();
+  // The climber and wordmark are drawn in the logo's ink; in dark mode they turn light.
+  const xml = useMemo(() => {
+    const ink: [string, string] = [LOGO_INK, c.logoInk];
+    return { climber: logoPartXml(LOGO_CLIMBER, ink), holds: LOGO_HOLDS.map((h) => logoPartXml(h)), word: logoPartXml(LOGO_WORD, ink) };
+  }, [c.logoInk]);
 
   useEffect(() => {
     if (!intro || !play) return;

@@ -1,13 +1,14 @@
 import Svg, { Circle, Path, Polyline, Rect } from 'react-native-svg';
-import { color } from '@/theme';
+import { useTheme } from '@/lib/theme';
 
 export type IconName =
   | 'projects' | 'log' | 'settings' | 'plus' | 'back' | 'close'
   | 'edit' | 'trash' | 'camera' | 'image' | 'check' | 'undo' | 'minus' | 'archive' | 'chevron';
 
 /** A small set of line icons drawn for the app, square-capped like the logo's strokes. */
-export function Icon({ name, size = 24, tint = color.ink, weight = 2.2 }: { name: IconName; size?: number; tint?: string; weight?: number }) {
-  const p = { stroke: tint, strokeWidth: weight, fill: 'none', strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+export function Icon({ name, size = 24, tint, weight = 2.2 }: { name: IconName; size?: number; tint?: string; weight?: number }) {
+  const { c } = useTheme();
+  const p = { stroke: tint ?? c.text, strokeWidth: weight, fill: 'none', strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'projects' && <Path d="M6 3.5h12v17l-6-4.2-6 4.2z" {...p} />}

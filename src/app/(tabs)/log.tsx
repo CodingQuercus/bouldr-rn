@@ -15,7 +15,8 @@ import { hardest } from '@/lib/grade';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { pyramid, useRoutes } from '@/lib/store';
-import { color, font } from '@/theme';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font } from '@/theme';
 
 type Kind = 'all' | 'year' | 'month';
 
@@ -39,6 +40,7 @@ function shiftKey(kind: Kind, key: string, delta: number): string {
 
 /** Everything you've sent, filtered to a month, a year or all time, with a grade pyramid on top. */
 export default function LogScreen() {
+  const styles = useStyles();
   const { sends, projects, ready, attemptTotal } = useRoutes();
   const { t, lang } = useI18n();
   const [kind, setKind] = useState<Kind>('all');
@@ -172,6 +174,8 @@ export default function LogScreen() {
 }
 
 function StepButton({ icon, label, disabled, onPress }: { icon: IconName; label: string; disabled: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={() => {
@@ -185,26 +189,26 @@ function StepButton({ icon, label, disabled, onPress }: { icon: IconName; label:
       hitSlop={8}
       style={({ pressed }) => [styles.step, disabled && { opacity: 0.25 }, pressed && { opacity: 0.6 }]}
     >
-      <Icon name={icon} size={14} tint="#FFFFFF" weight={2.8} />
+      <Icon name={icon} size={14} tint={c.heroText} weight={2.8} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.chalk },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
   filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 6 },
-  hero: { marginHorizontal: 16, marginTop: 18, backgroundColor: color.ink, borderRadius: 22, padding: 20 },
+  hero: { marginHorizontal: 16, marginTop: 18, backgroundColor: c.hero, borderRadius: 22, padding: 20 },
   heroTop: { flexDirection: 'row', minHeight: 132 },
   period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  periodText: { fontFamily: font.semibold, fontSize: 14, color: '#FFFFFF', flexShrink: 1 },
-  step: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#2E2E2C', alignItems: 'center', justifyContent: 'center' },
-  big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: color.lime, alignSelf: 'flex-start' },
-  bigLabel: { fontFamily: font.semibold, fontSize: 16, color: '#FFFFFF', marginTop: -2 },
-  sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#B4B4B0', marginTop: 10 },
+  periodText: { fontFamily: font.semibold, fontSize: 14, color: c.heroText, flexShrink: 1 },
+  step: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.heroStep, alignItems: 'center', justifyContent: 'center' },
+  big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: c.lime, alignSelf: 'flex-start' },
+  bigLabel: { fontFamily: font.semibold, fontSize: 16, color: c.heroText, marginTop: -2 },
+  sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0', marginTop: 4 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#3A3A3A', marginVertical: 16 },
-  caption: { fontFamily: font.regular, fontSize: 12, color: '#8D8D8A', marginTop: 12 },
-  month: { fontFamily: font.display, fontSize: 24, color: color.ink, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },
-  nothing: { fontFamily: font.regular, fontSize: 15, color: color.inkSoft, textAlign: 'center', paddingHorizontal: 32, paddingTop: 28 },
-});
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4 },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.heroLine, marginVertical: 16 },
+  caption: { fontFamily: font.regular, fontSize: 12, color: c.heroCaption, marginTop: 12 },
+  month: { fontFamily: font.display, fontSize: 24, color: c.text, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },
+  nothing: { fontFamily: font.regular, fontSize: 15, color: c.textSoft, textAlign: 'center', paddingHorizontal: 32, paddingTop: 28 },
+}));

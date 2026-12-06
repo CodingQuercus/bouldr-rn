@@ -12,13 +12,16 @@ import { success, tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { imageUri } from '@/lib/images';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
-import { color, font } from '@/theme';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font } from '@/theme';
 
 /**
  * One route. The thing you do here is mark it as sent; edit and delete sit in the top bar.
  * A project the gym took down can be archived, which tidies it out of the projects list.
  */
 export default function RouteDetailScreen() {
+  const { c } = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { get, setSent, setArchived, remove, sessions, logAttempt } = useRoutes();
   const route = get(Number(id));
@@ -85,7 +88,7 @@ export default function RouteDetailScreen() {
         )}
 
         <View style={[styles.info, uri && { paddingTop: 44 }]}>
-          <Text style={[styles.title, !title && { color: color.muted }]}>{title || t.common.untitled}</Text>
+          <Text style={[styles.title, !title && { color: c.muted }]}>{title || t.common.untitled}</Text>
           <View style={styles.chips}>
             {route.sentAt ? (
               <Chip text={t.route.sent(formatDay(route.sentAt, lang))} icon="check" strong />
@@ -133,7 +136,7 @@ export default function RouteDetailScreen() {
               hitSlop={4}
               style={({ pressed }) => [styles.archive, pressed && { opacity: 0.5 }]}
             >
-              <Icon name="archive" size={16} tint={color.inkSoft} />
+              <Icon name="archive" size={16} tint={c.textSoft} />
               <Text style={styles.archiveText}>{t.route.archive}</Text>
             </Pressable>
           </>
@@ -144,6 +147,7 @@ export default function RouteDetailScreen() {
 }
 
 function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -158,30 +162,32 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
 }
 
 function Chip({ text, icon, strong }: { text: string; icon?: IconName; strong?: boolean }) {
+  const { c } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.chip, strong && styles.chipStrong]}>
-      {icon && <Icon name={icon} size={14} tint={strong ? color.lime : color.inkSoft} weight={strong ? 3 : 2.4} />}
+      {icon && <Icon name={icon} size={14} tint={strong ? c.onSelectedAccent : c.textSoft} weight={strong ? 3 : 2.4} />}
       <Text style={[styles.chipText, strong && styles.chipTextStrong]}>{text}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.chalk },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8 },
   round: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: color.card,
+    backgroundColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
   photoWrap: { marginHorizontal: 16, marginTop: 4 },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 24, backgroundColor: color.line },
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 24, backgroundColor: c.line },
   photoHold: { position: 'absolute', left: 14, bottom: -40 },
   panel: {
-    backgroundColor: color.ink,
+    backgroundColor: c.hero,
     marginHorizontal: 16,
     marginTop: 4,
     borderRadius: 24,
@@ -196,14 +202,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.9)',
+    backgroundColor: c.glass,
     paddingHorizontal: 12,
     height: 34,
     borderRadius: 17,
   },
-  addPhotoText: { fontFamily: font.medium, fontSize: 13, color: color.ink },
+  addPhotoText: { fontFamily: font.medium, fontSize: 13, color: c.text },
   info: { paddingHorizontal: 20, paddingTop: 20 },
-  title: { fontFamily: font.bold, fontSize: 26, lineHeight: 32, color: color.ink },
+  title: { fontFamily: font.bold, fontSize: 26, lineHeight: 32, color: c.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   chip: {
     flexDirection: 'row',
@@ -212,15 +218,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 30,
     borderRadius: 15,
-    backgroundColor: color.card,
+    backgroundColor: c.card,
   },
-  chipStrong: { backgroundColor: color.ink },
-  chipText: { fontFamily: font.medium, fontSize: 13, color: color.inkSoft },
-  chipTextStrong: { color: '#FFFFFF' },
-  notes: { backgroundColor: color.card, borderRadius: 18, padding: 16, marginTop: 20 },
-  notesLabel: { fontFamily: font.semibold, fontSize: 14, color: color.muted, marginBottom: 6 },
-  notesText: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: color.ink },
+  chipStrong: { backgroundColor: c.selected },
+  chipText: { fontFamily: font.medium, fontSize: 13, color: c.textSoft },
+  chipTextStrong: { color: c.onSelected },
+  notes: { backgroundColor: c.card, borderRadius: 18, padding: 16, marginTop: 20 },
+  notesLabel: { fontFamily: font.semibold, fontSize: 14, color: c.muted, marginBottom: 6 },
+  notesText: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: c.text },
   archive: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, marginTop: 4 },
-  archiveText: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
-  bottom: { paddingHorizontal: 20, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
-});
+  archiveText: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
+  bottom: { paddingHorizontal: 20, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
+}));

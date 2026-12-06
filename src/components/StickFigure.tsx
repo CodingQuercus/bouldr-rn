@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { SvgXml } from 'react-native-svg';
-import { color } from '@/theme';
+import { useTheme } from '@/lib/theme';
+import { palettes } from '@/theme';
 import { LOGO_CLIMBER, LOGO_DEFS, type LogoPart } from './logoArt';
 
-/** The logo's ink colour, which `ink` replaces. */
-const LOGO_INK = '#282828';
+/** The ink the logo SVG is drawn in. In dark mode it's swapped for a light one. */
+export const LOGO_INK = palettes.light.logoInk;
 
 /** One part of the logo as its own drawing, cropped to the part's box. */
 export function logoPartXml(part: LogoPart, recolor?: [string, string]) {
@@ -15,7 +16,9 @@ export function logoPartXml(part: LogoPart, recolor?: [string, string]) {
 }
 
 /** The climber from the logo. `size` is his width; he's a bit over twice as tall. */
-export function StickFigure({ size = 120, ink = color.ink }: { size?: number; ink?: string }) {
+export function StickFigure({ size = 120, ink }: { size?: number; ink?: string }) {
+  const { c } = useTheme();
+  ink ??= c.logoInk;
   const { w, h } = LOGO_CLIMBER.box;
   const xml = useMemo(() => logoPartXml(LOGO_CLIMBER, [LOGO_INK, ink]), [ink]);
   return <SvgXml xml={xml} width={size} height={(size * h) / w} />;

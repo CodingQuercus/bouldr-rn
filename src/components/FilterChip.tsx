@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { tick } from '@/lib/haptics';
-import { color, font } from '@/theme';
+import { makeStyles } from '@/lib/theme';
+import { font } from '@/theme';
 
 /** Pill used for sorting and filtering lists. The active one is solid ink. */
 export function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={() => {
@@ -20,17 +22,17 @@ export function FilterChip({ label, active, onPress }: { label: string; active: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   chip: {
     paddingHorizontal: 14,
     height: 34,
     borderRadius: 17,
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: color.line,
-    backgroundColor: color.card,
+    borderColor: c.line,
+    backgroundColor: c.card,
   },
-  active: { backgroundColor: color.ink, borderColor: color.ink },
-  text: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
-  textActive: { color: '#FFFFFF' },
-});
+  active: { backgroundColor: c.selected, borderColor: c.selected },
+  text: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
+  textActive: { color: c.onSelected },
+}));

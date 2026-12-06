@@ -2,7 +2,8 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import Svg, { Ellipse, Polygon } from 'react-native-svg';
 import { parseGrade } from '@/lib/grade';
 import { useI18n } from '@/lib/i18n';
-import { color, font, holdColorsFor, type HoldColors } from '@/theme';
+import { makeStyles } from '@/lib/theme';
+import { font, holdBolt, holdColorsFor, type HoldColors } from '@/theme';
 
 type Pt = [number, number];
 type Shape = { outline: Pt[]; facet: Pt[] };
@@ -78,8 +79,8 @@ export function HoldShape({ size, colors, shape = shapes[0], bolt, ghost, stroke
       )}
       {bolt && !ghost && (
         <>
-          <Ellipse cx={50} cy={54} rx={17} ry={11} fill="#B9B9B9" />
-          <Ellipse cx={50} cy={53} rx={12} ry={7} fill="#F4F4F4" />
+          <Ellipse cx={50} cy={54} rx={17} ry={11} fill={holdBolt.rim} />
+          <Ellipse cx={50} cy={53} rx={12} ry={7} fill={holdBolt.shine} />
         </>
       )}
     </Svg>
@@ -96,6 +97,7 @@ type GradeHoldProps = {
 
 /** The grade printed on a hold in the grade's colours. How a route is recognised everywhere. */
 export function GradeHold({ grade, size = 56, style, tilt = 0 }: GradeHoldProps) {
+  const styles = useStyles();
   const { t } = useI18n();
   const { number } = parseGrade(grade);
   const colors = holdColorsFor(number);
@@ -125,6 +127,7 @@ const RING_LARGE = ring(16);
  * is ink copies of the label nudged out in a circle.
  */
 function OutlinedLabel({ text, fontSize, marginTop }: { text: string; fontSize: number; marginTop: number }) {
+  const styles = useStyles();
   const w = Math.max(1, fontSize * 0.07);
   const base = [styles.label, { fontSize, lineHeight: fontSize * 1.15 }];
   return (
@@ -141,9 +144,9 @@ function OutlinedLabel({ text, fontSize, marginTop }: { text: string; fontSize: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   center: { alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: font.grade, letterSpacing: -0.5 },
-  ink: { position: 'absolute', left: 0, top: 0, right: 0, color: color.ink },
-  white: { color: '#FFFFFF' },
-});
+  ink: { position: 'absolute', left: 0, top: 0, right: 0, color: c.ink },
+  white: { color: c.white },
+}));

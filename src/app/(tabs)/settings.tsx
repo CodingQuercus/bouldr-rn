@@ -6,11 +6,14 @@ import { ScreenTitle } from '@/components/Screen';
 import { tick } from '@/lib/haptics';
 import { languageNames, useI18n, type LangPref } from '@/lib/i18n';
 import { useRoutes } from '@/lib/store';
-import { color, font } from '@/theme';
+import { makeStyles, useTheme, type ThemePref } from '@/lib/theme';
+import { font } from '@/theme';
 
 export default function SettingsScreen() {
+  const styles = useStyles();
   const { routes, projects, sends, archived, clearAll, addExamples } = useRoutes();
   const { t, lang, pref, systemLang, setPref } = useI18n();
+  const theme = useTheme();
   const photos = routes.filter((r) => r.image).length;
 
   const confirmClear = () =>
@@ -19,10 +22,15 @@ export default function SettingsScreen() {
       { text: t.settings.deleteAllConfirm, style: 'destructive', onPress: () => clearAll() },
     ]);
 
-  const options: { value: LangPref; label: string }[] = [
+  const languages: { value: LangPref; label: string }[] = [
     { value: 'system', label: t.settings.system },
     { value: 'en', label: languageNames.en },
     { value: 'sv', label: languageNames.sv },
+  ];
+  const modes: { value: ThemePref; label: string }[] = [
+    { value: 'system', label: t.settings.system },
+    { value: 'light', label: t.settings.light },
+    { value: 'dark', label: t.settings.dark },
   ];
 
   return (
@@ -39,27 +47,12 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={styles.section}>{t.settings.language}</Text>
-        <View style={styles.segment} accessibilityRole="radiogroup">
-          {options.map((o) => {
-            const active = pref === o.value;
-            return (
-              <Pressable
-                key={o.value}
-                onPress={() => {
-                  if (active) return;
-                  tick();
-                  setPref(o.value);
-                }}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
-                style={[styles.segmentItem, active && styles.segmentActive]}
-              >
-                <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{o.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Segment options={languages} value={pref} onChange={setPref} />
         {pref === 'system' && <Text style={styles.hint}>{t.settings.systemHint(languageNames[systemLang])}</Text>}
+
+        <Text style={styles.section}>{t.settings.appearance}</Text>
+        <Segment options={modes} value={theme.pref} onChange={theme.setPref} />
+        {theme.pref === 'system' && <Text style={styles.hint}>{t.settings.appearanceHint}</Text>}
 
         <Text style={styles.section}>{t.settings.yourData}</Text>
         <View style={styles.card}>
@@ -87,7 +80,35 @@ export default function SettingsScreen() {
   );
 }
 
+/** A row of choices where one is picked, like iOS's segmented control. */
+function Segment<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.segment} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => {
+              if (active) return;
+              tick();
+              onChange(o.value);
+            }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: active }}
+            style={[styles.segmentItem, active && styles.segmentActive]}
+          >
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 function Row({ label, value, last }: { label: string; value: string; last?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.row, !last && styles.rowLine]}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -96,23 +117,23 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.chalk },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
   about: { alignItems: 'center', paddingHorizontal: 32, paddingBottom: 8 },
   logo: { marginTop: 6, marginBottom: 16 },
-  aboutText: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.inkSoft, textAlign: 'center' },
-  version: { fontFamily: font.medium, fontSize: 12, color: color.muted, marginTop: 8 },
-  section: { fontFamily: font.display, fontSize: 22, color: color.ink, paddingHorizontal: 20, marginTop: 26, marginBottom: 10 },
-  segment: { flexDirection: 'row', backgroundColor: color.card, borderRadius: 16, marginHorizontal: 16, padding: 4, gap: 4 },
+  aboutText: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: c.textSoft, textAlign: 'center' },
+  version: { fontFamily: font.medium, fontSize: 12, color: c.muted, marginTop: 8 },
+  section: { fontFamily: font.display, fontSize: 22, color: c.text, paddingHorizontal: 20, marginTop: 26, marginBottom: 10 },
+  segment: { flexDirection: 'row', backgroundColor: c.card, borderRadius: 16, marginHorizontal: 16, padding: 4, gap: 4 },
   segmentItem: { flex: 1, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  segmentActive: { backgroundColor: color.ink },
-  segmentText: { fontFamily: font.medium, fontSize: 15, color: color.inkSoft },
-  segmentTextActive: { fontFamily: font.semibold, color: color.lime },
-  card: { backgroundColor: color.card, borderRadius: 18, marginHorizontal: 16, paddingHorizontal: 16 },
+  segmentActive: { backgroundColor: c.selected },
+  segmentText: { fontFamily: font.medium, fontSize: 15, color: c.textSoft },
+  segmentTextActive: { fontFamily: font.semibold, color: c.onSelectedAccent },
+  card: { backgroundColor: c.card, borderRadius: 18, marginHorizontal: 16, paddingHorizontal: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 15 },
-  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.line },
-  rowLabel: { fontFamily: font.medium, fontSize: 16, color: color.ink },
-  rowValue: { fontFamily: font.regular, fontSize: 16, color: color.inkSoft },
-  hint: { fontFamily: font.regular, fontSize: 13, color: color.muted, paddingHorizontal: 20, marginTop: 8 },
+  rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
+  rowLabel: { fontFamily: font.medium, fontSize: 16, color: c.text },
+  rowValue: { fontFamily: font.regular, fontSize: 16, color: c.textSoft },
+  hint: { fontFamily: font.regular, fontSize: 13, color: c.muted, paddingHorizontal: 20, marginTop: 8 },
   actions: { paddingHorizontal: 16, gap: 10 },
-});
+}));

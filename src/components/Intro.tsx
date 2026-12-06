@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
-import { color } from '@/theme';
+import { AccessibilityInfo, Animated } from 'react-native';
+import { makeStyles } from '@/lib/theme';
 import { Logo } from './Logo';
 
 /** Same width as imageWidth for the splash in app.json, so the climber doesn't move. */
@@ -12,6 +12,7 @@ export const INTRO_LOGO_SIZE = 240;
  * into the app. About a second and a half, and skipped when Reduce Motion is on.
  */
 export function Intro({ onReady, onDone }: { onReady: () => void; onDone: () => void }) {
+  const styles = useStyles();
   const [state, setState] = useState<'checking' | 'playing' | 'done'>('checking');
   const fade = useRef(new Animated.Value(1)).current;
 
@@ -44,6 +45,6 @@ export function Intro({ onReady, onDone }: { onReady: () => void; onDone: () => 
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: color.chalk, alignItems: 'center', justifyContent: 'center' },
-});
+const useStyles = makeStyles((c) => ({
+  overlay: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' },
+}));

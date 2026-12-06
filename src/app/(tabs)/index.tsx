@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { FilterChip } from '@/components/FilterChip';
@@ -11,12 +11,15 @@ import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { daysSince, formatDay } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
 import { byRank, routeTitle, useRoutes } from '@/lib/store';
-import { color, font } from '@/theme';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font } from '@/theme';
 
 type Sort = 'newest' | 'hardest';
 
 /** Start screen: the problems you're working on. */
 export default function ProjectsScreen() {
+  const { c } = useTheme();
+  const styles = useStyles();
   const { projects, archived, ready, attemptTotal } = useRoutes();
   const [sort, setSort] = useState<Sort>('newest');
   const { t, lang } = useI18n();
@@ -80,10 +83,10 @@ export default function ProjectsScreen() {
               accessibilityRole="button"
               style={({ pressed }) => [styles.archived, pressed && { opacity: 0.6 }]}
             >
-              <Icon name="archive" size={18} tint={color.inkSoft} />
+              <Icon name="archive" size={18} tint={c.textSoft} />
               <Text style={styles.archivedText}>{t.projects.archived}</Text>
               <Text style={styles.archivedCount}>{archived.length}</Text>
-              <Icon name="chevron" size={16} tint={color.muted} />
+              <Icon name="chevron" size={16} tint={c.muted} />
             </Pressable>
           ) : undefined
         }
@@ -102,25 +105,25 @@ export default function ProjectsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.chalk },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
   hero: {
     marginHorizontal: 16,
     marginTop: 14,
     marginBottom: 18,
-    backgroundColor: color.ink,
+    backgroundColor: c.hero,
     borderRadius: 22,
     padding: 20,
     flexDirection: 'row',
     minHeight: 132,
   },
   heroText: { flex: 1, paddingRight: 8 },
-  heroBig: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: color.lime },
-  heroLabel: { fontFamily: font.semibold, fontSize: 16, color: '#FFFFFF', marginTop: -2 },
-  heroSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#B4B4B0', marginTop: 10 },
-  heroStrong: { fontFamily: font.semibold, color: '#FFFFFF' },
+  heroBig: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: c.lime },
+  heroLabel: { fontFamily: font.semibold, fontSize: 16, color: c.heroText, marginTop: -2 },
+  heroSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
+  heroStrong: { fontFamily: font.semibold, color: c.heroText },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0', marginTop: 4 },
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4 },
   sortRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
   archived: {
     flexDirection: 'row',
@@ -132,9 +135,9 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: color.line,
+    borderColor: c.line,
   },
-  archivedText: { flex: 1, fontFamily: font.medium, fontSize: 15, color: color.inkSoft },
-  archivedCount: { fontFamily: font.medium, fontSize: 15, color: color.muted },
+  archivedText: { flex: 1, fontFamily: font.medium, fontSize: 15, color: c.textSoft },
+  archivedCount: { fontFamily: font.medium, fontSize: 15, color: c.muted },
   fab: { position: 'absolute', right: 16, bottom: 16 },
-});
+}));

@@ -5,7 +5,8 @@ import { parseGrade } from '@/lib/grade';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import type { Session } from '@/lib/store';
-import { color, font, holdColorsFor } from '@/theme';
+import { makeStyles, useTheme } from '@/lib/theme';
+import { font, holdColorsFor } from '@/theme';
 import { Icon, type IconName } from './Icon';
 
 const MAX_BARS = 8;
@@ -26,6 +27,8 @@ type Props = {
  * and one bar per session in the grade's colours.
  */
 export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Props) {
+  const { c } = useTheme();
+  const styles = useStyles();
   const { t, lang } = useI18n();
   const colors = holdColorsFor(parseGrade(grade).number);
   const total = sessions.reduce((sum, s) => sum + s.count, 0);
@@ -114,7 +117,7 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
           <StepButton
             icon="plus"
             label={t.attempts.add}
-            fill={color.lime}
+            fill={c.lime}
             onPress={() => {
               tick();
               onAdd();
@@ -127,13 +130,15 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
 }
 
 /** Round sticker button for the counter: ink outline and a hard shadow it sinks into. */
-function StepButton({ icon, label, onPress, disabled, fill = color.card }: {
+function StepButton({ icon, label, onPress, disabled, fill }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   disabled?: boolean;
   fill?: string;
 }) {
+  const { c } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -147,8 +152,8 @@ function StepButton({ icon, label, onPress, disabled, fill = color.card }: {
       {({ pressed }) => (
         <View>
           <View style={styles.stepShadow} />
-          <View style={[styles.step, { backgroundColor: fill }, pressed && { transform: [{ translateX: 3 }, { translateY: 3 }] }]}>
-            <Icon name={icon} size={20} weight={3} />
+          <View style={[styles.step, fill ? { backgroundColor: fill, borderColor: c.ink } : null, pressed && { transform: [{ translateX: 3 }, { translateY: 3 }] }]}>
+            <Icon name={icon} size={20} weight={3} tint={fill ? c.ink : c.text} />
           </View>
         </View>
       )}
@@ -156,12 +161,12 @@ function StepButton({ icon, label, onPress, disabled, fill = color.card }: {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { backgroundColor: color.card, borderRadius: 18, padding: 16, marginTop: 20 },
-  label: { fontFamily: font.semibold, fontSize: 14, color: color.muted },
+const useStyles = makeStyles((c) => ({
+  card: { backgroundColor: c.card, borderRadius: 18, padding: 16, marginTop: 20 },
+  label: { fontFamily: font.semibold, fontSize: 14, color: c.muted },
   totalRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 2 },
-  total: { fontFamily: font.display, fontSize: 48, lineHeight: 54, color: color.ink },
-  sessions: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
+  total: { fontFamily: font.display, fontSize: 48, lineHeight: 54, color: c.text },
+  sessions: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
   todayRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -169,34 +174,35 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingTop: 14,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.line,
+    borderTopColor: c.line,
   },
-  todayTitle: { fontFamily: font.semibold, fontSize: 16, color: color.ink },
-  todayHint: { fontFamily: font.regular, fontSize: 13, color: color.muted, marginTop: 2 },
+  todayTitle: { fontFamily: font.semibold, fontSize: 16, color: c.text },
+  todayHint: { fontFamily: font.regular, fontSize: 13, color: c.muted, marginTop: 2 },
   // Inter, not Jaro: Jaro's zero reads as a solid block.
-  todayCount: { fontFamily: font.grade, fontSize: 24, color: color.ink, minWidth: 32, textAlign: 'center' },
+  todayCount: { fontFamily: font.grade, fontSize: 24, color: c.text, minWidth: 32, textAlign: 'center' },
   stepWrap: { paddingRight: 3, paddingBottom: 3 },
-  stepShadow: { position: 'absolute', left: 3, top: 3, right: -3, bottom: -3, borderRadius: 23, backgroundColor: color.ink },
+  stepShadow: { position: 'absolute', left: 3, top: 3, right: -3, bottom: -3, borderRadius: 23, backgroundColor: c.stickerShadow },
   step: {
     width: 46,
     height: 46,
     borderRadius: 23,
     borderWidth: 2.5,
-    borderColor: color.ink,
+    borderColor: c.text,
+    backgroundColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  flash: { backgroundColor: color.lime, borderWidth: 2, borderColor: color.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  flashText: { fontFamily: font.display, fontSize: 16, color: color.ink },
-  sentText: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
-  empty: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.inkSoft, marginTop: 10 },
+  flash: { backgroundColor: c.lime, borderWidth: 2, borderColor: c.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  flashText: { fontFamily: font.display, fontSize: 16, color: c.ink },
+  sentText: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
+  empty: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: c.textSoft, marginTop: 10 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 },
   column: { width: 36, alignItems: 'center' },
-  barValue: { fontFamily: font.grade, fontSize: 11, color: color.inkSoft, marginBottom: 4 },
+  barValue: { fontFamily: font.grade, fontSize: 11, color: c.textSoft, marginBottom: 4 },
   bar: { width: 24, borderRadius: 8, padding: 3 },
   barBody: { flex: 1, borderRadius: 5, overflow: 'hidden' },
   facet: { height: '38%' },
-  barDay: { fontFamily: font.medium, fontSize: 10, color: color.muted, marginTop: 6 },
-  barToday: { fontFamily: font.semibold, color: color.ink },
-});
+  barDay: { fontFamily: font.medium, fontSize: 10, color: c.muted, marginTop: 6 },
+  barToday: { fontFamily: font.semibold, color: c.text },
+}));

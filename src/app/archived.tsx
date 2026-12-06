@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { RouteCard } from '@/components/RouteCard';
@@ -7,10 +7,12 @@ import { ScreenTitle } from '@/components/Screen';
 import { formatDay } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
 import { useRoutes } from '@/lib/store';
-import { color, font } from '@/theme';
+import { makeStyles } from '@/lib/theme';
+import { font } from '@/theme';
 
 /** Projects the gym took down before they were sent. Kept out of the way, never deleted. */
 export default function ArchivedScreen() {
+  const styles = useStyles();
   const { archived, attemptTotal } = useRoutes();
   const { t, lang } = useI18n();
 
@@ -48,16 +50,16 @@ export default function ArchivedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.chalk },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.bg },
   topBar: { paddingHorizontal: 16, paddingVertical: 8 },
   round: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: color.card,
+    backgroundColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.inkSoft, paddingHorizontal: 20, marginTop: 4 },
-});
+  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: c.textSoft, paddingHorizontal: 20, marginTop: 4 },
+}));
