@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import Svg, { Ellipse, Polygon } from 'react-native-svg';
 import { parseGrade } from '@/lib/grade';
 import { useI18n } from '@/lib/i18n';
-import { font, holdColorsFor, type HoldColors } from '@/theme';
+import { color, font, holdColorsFor, type HoldColors } from '@/theme';
 
 type Pt = [number, number];
 type Shape = { outline: Pt[]; facet: Pt[] };
@@ -107,27 +107,43 @@ export function GradeHold({ grade, size = 56, style, tilt = 0 }: GradeHoldProps)
         <HoldShape size={size} colors={colors} shape={shapeFor(number)} stroke={size < 40 ? 9 : 7} />
       </View>
       <View style={[StyleSheet.absoluteFill, styles.center]}>
-        <Text
-          allowFontScaling={false}
-          style={[
-            styles.label,
-            {
-              fontSize,
-              lineHeight: fontSize * 1.15,
-              color: colors.text,
-              marginTop: size * 0.04,
-              textShadowColor: colors.text === '#FFFFFF' ? 'rgba(0,0,0,0.35)' : 'transparent',
-            },
-          ]}
-        >
-          {label}
-        </Text>
+        <OutlinedLabel text={label} fontSize={fontSize} marginTop={size * 0.04} />
       </View>
+    </View>
+  );
+}
+
+// Points on a circle around the glyphs. Big labels need more of them or the outline steps.
+const ring = (n: number) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * 2 * Math.PI), Math.sin((i / n) * 2 * Math.PI)]);
+const RING_SMALL = ring(8);
+const RING_LARGE = ring(16);
+
+/**
+ * White grade label with an ink outline, like a sticker. The outline is what makes white
+ * readable on every hold colour, the yellow and lime ones included: the contrast is white
+ * against ink, not white against the hold. React Native has no text stroke, so the outline
+ * is ink copies of the label nudged out in a circle.
+ */
+function OutlinedLabel({ text, fontSize, marginTop }: { text: string; fontSize: number; marginTop: number }) {
+  const w = Math.max(1, fontSize * 0.07);
+  const base = [styles.label, { fontSize, lineHeight: fontSize * 1.15 }];
+  return (
+    <View style={{ marginTop }}>
+      {(w > 2 ? RING_LARGE : RING_SMALL).map(([x, y], i) => (
+        <Text key={i} allowFontScaling={false} style={[base, styles.ink, { transform: [{ translateX: x * w }, { translateY: y * w }] }]}>
+          {text}
+        </Text>
+      ))}
+      <Text allowFontScaling={false} style={[base, styles.white]}>
+        {text}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: font.grade, letterSpacing: -0.5, textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 0 },
+  label: { fontFamily: font.grade, letterSpacing: -0.5 },
+  ink: { position: 'absolute', left: 0, top: 0, right: 0, color: color.ink },
+  white: { color: '#FFFFFF' },
 });

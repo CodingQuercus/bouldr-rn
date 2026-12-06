@@ -30,22 +30,21 @@ export const font = {
 } as const;
 
 /** One hold colourway per grade number, like taped colours at a gym. */
-export type HoldColors = { light: string; dark: string; outline: string; text: string };
+export type HoldColors = { light: string; dark: string; outline: string };
 
 export const holdColors: Record<number, HoldColors> = {
-  3: { light: '#B6F27A', dark: '#7ED63A', outline: '#7E6BC4', text: color.ink },
-  4: { light: '#16AE87', dark: '#24855A', outline: '#D9763E', text: '#FFFFFF' },
-  5: { light: '#FFD54F', dark: '#F2B51E', outline: '#7E6BC4', text: color.ink },
-  6: { light: '#E07A45', dark: '#D04F0E', outline: '#12A27E', text: '#FFFFFF' },
-  7: { light: '#8E7DD3', dark: '#5B3FAF', outline: '#B6F27A', text: '#FFFFFF' },
-  8: { light: '#3D3D3D', dark: '#1E1E1E', outline: '#E07A45', text: '#FFFFFF' },
+  3: { light: '#B6F27A', dark: '#7ED63A', outline: '#7E6BC4' },
+  4: { light: '#16AE87', dark: '#24855A', outline: '#D9763E' },
+  5: { light: '#FFD54F', dark: '#F2B51E', outline: '#7E6BC4' },
+  6: { light: '#E07A45', dark: '#D04F0E', outline: '#12A27E' },
+  7: { light: '#8E7DD3', dark: '#5B3FAF', outline: '#B6F27A' },
+  8: { light: '#3D3D3D', dark: '#1E1E1E', outline: '#E07A45' },
 };
 
 export const unknownHold: HoldColors = {
   light: '#E3E3E1',
   dark: '#CFCFCC',
   outline: '#B5B5B1',
-  text: color.inkSoft,
 };
 
 export function holdColorsFor(number: number | null | undefined): HoldColors {

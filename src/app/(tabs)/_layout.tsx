@@ -39,7 +39,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
                 <View style={StyleSheet.absoluteFill}>
                   <HoldShape
                     size={44}
-                    colors={{ light: color.lime, dark: color.limeDeep, outline: color.ink, text: color.ink }}
+                    colors={{ light: color.lime, dark: color.limeDeep, outline: color.ink }}
                     stroke={6}
                   />
                 </View>
