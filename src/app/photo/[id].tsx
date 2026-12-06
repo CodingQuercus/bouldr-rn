@@ -12,7 +12,7 @@ import {
   useSimultaneousGestures,
   useTapGesture,
 } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Icon } from '@/components/Icon';
@@ -26,7 +26,8 @@ const DOUBLE_TAP_SCALE = 2.5;
 /** How far down, or how fast, a swipe has to go to close the photo. */
 const CLOSE_DISTANCE = 120;
 const CLOSE_VELOCITY = 900;
-const SPRING = { damping: 20, stiffness: 220 };
+/** Zooming and settling: a short ease-out that lands exactly, no overshoot. */
+const SETTLE = { duration: 240, easing: Easing.out(Easing.cubic) };
 
 /**
  * The route's photo on black, the whole picture fitted to the screen, so the holds can be
@@ -93,12 +94,12 @@ export default function PhotoScreen() {
     },
     onDeactivate: () => {
       if (scale.value <= 1) {
-        scale.value = withSpring(1, SPRING);
-        x.value = withSpring(0, SPRING);
-        y.value = withSpring(0, SPRING);
+        scale.value = withTiming(1, SETTLE);
+        x.value = withTiming(0, SETTLE);
+        y.value = withTiming(0, SETTLE);
       } else {
-        x.value = withSpring(clampX(x.value, scale.value), SPRING);
-        y.value = withSpring(clampY(y.value, scale.value), SPRING);
+        x.value = withTiming(clampX(x.value, scale.value), SETTLE);
+        y.value = withTiming(clampY(y.value, scale.value), SETTLE);
       }
     },
   });
@@ -130,13 +131,13 @@ export default function PhotoScreen() {
     },
     onDeactivate: (e) => {
       if (scale.value > 1) {
-        x.value = withSpring(clampX(x.value, scale.value), SPRING);
-        y.value = withSpring(clampY(y.value, scale.value), SPRING);
+        x.value = withTiming(clampX(x.value, scale.value), SETTLE);
+        y.value = withTiming(clampY(y.value, scale.value), SETTLE);
       } else if (drop.value > CLOSE_DISTANCE || e.velocityY > CLOSE_VELOCITY) {
         drop.value = withTiming(H, { duration: 180 });
         scheduleOnRN(close);
       } else {
-        drop.value = withSpring(0, SPRING);
+        drop.value = withTiming(0, SETTLE);
       }
     },
   });
@@ -147,15 +148,15 @@ export default function PhotoScreen() {
     maxDistance: 12,
     onActivate: (e) => {
       if (scale.value > 1) {
-        scale.value = withSpring(1, SPRING);
-        x.value = withSpring(0, SPRING);
-        y.value = withSpring(0, SPRING);
+        scale.value = withTiming(1, SETTLE);
+        x.value = withTiming(0, SETTLE);
+        y.value = withTiming(0, SETTLE);
       } else {
         // Zoom in on the tapped spot.
         const s = DOUBLE_TAP_SCALE;
-        scale.value = withSpring(s, SPRING);
-        x.value = withSpring(clampX((W / 2 - e.x) * (s - 1), s), SPRING);
-        y.value = withSpring(clampY((H / 2 - e.y) * (s - 1), s), SPRING);
+        scale.value = withTiming(s, SETTLE);
+        x.value = withTiming(clampX((W / 2 - e.x) * (s - 1), s), SETTLE);
+        y.value = withTiming(clampY((H / 2 - e.y) * (s - 1), s), SETTLE);
       }
     },
   });
