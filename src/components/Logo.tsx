@@ -1,58 +1,11 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Ellipse, G, Polygon } from 'react-native-svg';
-import { color, font, holdColors, type HoldColors } from '@/theme';
-import { FIGURE_BOX, StickFigure } from './StickFigure';
-
-type Pt = [number, number];
-type LogoHold = { colors: HoldColors; outline: Pt[]; facet: Pt[]; bolt: [number, number, number] };
-
-/*
- * The original logo, traced in its own 512×512 space. scripts/make-icons.py has the
- * same numbers for the app icon and splash; change them together.
- */
-const HOLDS: LogoHold[] = [
-  {
-    colors: holdColors[3],
-    outline: [[100, 82.5], [133.5, 70], [163, 83], [181.5, 120.5], [166.5, 155], [119, 165], [144, 212], [80, 152]],
-    facet: [[100, 82.5], [133.5, 70], [163, 83], [181.5, 120.5], [166.5, 155]],
-    bolt: [130, 125, -20],
-  },
-  {
-    colors: holdColors[7],
-    outline: [[359, 154], [406, 145], [434, 197.5], [415, 231], [392, 228], [375, 202], [327, 208]],
-    facet: [[359, 154], [406, 145], [431, 196]],
-    bolt: [390, 179, 12],
-  },
-  {
-    colors: holdColors[6],
-    outline: [[92.5, 237.5], [127.5, 230], [149, 254], [156, 289], [138, 321], [105, 329], [74, 310], [66, 268]],
-    facet: [[69, 264], [92.5, 237.5], [127.5, 230], [149, 254], [157.5, 290]],
-    bolt: [114, 281, 0],
-  },
-  {
-    colors: holdColors[4],
-    outline: [[382.5, 267.5], [417.5, 261], [441, 286], [441, 323], [411, 349], [387.5, 341], [345, 349], [356, 295]],
-    facet: [[382.5, 267.5], [417.5, 261], [441, 286], [439, 320], [367.5, 289]],
-    bolt: [402.5, 314, 8],
-  },
-];
-
-/** Top-left of the climber's box in the logo. The splash image puts him in the same spot. */
-export const LOGO_FIGURE = { x: 199, y: 94 };
-const STROKE = 6;
-
-const pts = (p: Pt[]) => p.map(([x, y]) => `${x},${y}`).join(' ');
-
-function bounds(p: Pt[]) {
-  const xs = p.map((q) => q[0]);
-  const ys = p.map((q) => q[1]);
-  const x = Math.min(...xs) - STROKE;
-  const y = Math.min(...ys) - STROKE;
-  return { x, y, w: Math.max(...xs) + STROKE - x, h: Math.max(...ys) + STROKE - y };
-}
+import { useEffect, useMemo, useRef } from 'react';
+import { Animated, Easing, View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { LOGO_CLIMBER, LOGO_HOLDS, LOGO_SIZE, LOGO_WORD } from './logoArt';
+import { logoPartXml } from './StickFigure';
 
 type Props = {
+  /** Width. The logo is a little wider than tall. */
   size: number;
   /** Start with only the climber showing, for the intro. */
   intro?: boolean;
@@ -61,10 +14,19 @@ type Props = {
   onDone?: () => void;
 };
 
+/**
+ * The BouldR logo, drawn from assets/bouldr-logo.svg. Each hold is its own little
+ * drawing so the intro can pop it in around its own centre. The splash image puts the
+ * climber in the same place, so the intro can start from it without a jump.
+ */
 export function Logo({ size, intro = false, play = false, onDone }: Props) {
-  const u = size / 512;
-  const holds = useRef(HOLDS.map(() => new Animated.Value(intro ? 0 : 1))).current;
+  const u = size / LOGO_SIZE.width;
+  const holds = useRef(LOGO_HOLDS.map(() => new Animated.Value(intro ? 0 : 1))).current;
   const word = useRef(new Animated.Value(intro ? 0 : 1)).current;
+  const xml = useMemo(
+    () => ({ climber: logoPartXml(LOGO_CLIMBER), holds: LOGO_HOLDS.map((h) => logoPartXml(h)), word: logoPartXml(LOGO_WORD) }),
+    [],
+  );
 
   useEffect(() => {
     if (!intro || !play) return;
@@ -79,58 +41,40 @@ export function Logo({ size, intro = false, play = false, onDone }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [play]);
 
+  const place = (b: { x: number; y: number; w: number; h: number }) => ({
+    position: 'absolute' as const,
+    left: b.x * u,
+    top: b.y * u,
+    width: b.w * u,
+    height: b.h * u,
+  });
+
   return (
-    <View style={{ width: size, height: size }} accessible accessibilityRole="image" accessibilityLabel="BouldR">
-      {HOLDS.map((h, i) => {
-        // Each hold is its own little drawing, so it can pop in around its own centre.
-        const b = bounds(h.outline);
-        const [bx, by, rot] = h.bolt;
-        return (
-          <Animated.View key={i} style={{ position: 'absolute', left: b.x * u, top: b.y * u, transform: [{ scale: holds[i] }] }}>
-            <Svg width={b.w * u} height={b.h * u} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`}>
-              <Polygon points={pts(h.outline)} fill={h.colors.light} />
-              <Polygon points={pts(h.facet)} fill={h.colors.dark} />
-              <Polygon points={pts(h.outline)} fill="none" stroke={h.colors.outline} strokeWidth={STROKE} strokeLinejoin="miter" />
-              <G transform={`rotate(${rot} ${bx} ${by})`}>
-                <Ellipse cx={bx} cy={by} rx={19} ry={12} fill="#B9B9B9" />
-                <Ellipse cx={bx} cy={by - 0.5} rx={13.5} ry={7.5} fill="#F4F4F4" />
-              </G>
-            </Svg>
-          </Animated.View>
-        );
-      })}
-      <View style={{ position: 'absolute', left: LOGO_FIGURE.x * u, top: LOGO_FIGURE.y * u }}>
-        <StickFigure size={FIGURE_BOX.width * u} />
+    <View
+      style={{ width: size, height: LOGO_SIZE.height * u }}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="BouldR"
+    >
+      {LOGO_HOLDS.map((h, i) => (
+        <Animated.View key={i} style={[place(h.box), { transform: [{ scale: holds[i] }] }]}>
+          <SvgXml xml={xml.holds[i]} width="100%" height="100%" />
+        </Animated.View>
+      ))}
+      <View style={place(LOGO_CLIMBER.box)}>
+        <SvgXml xml={xml.climber} width="100%" height="100%" />
       </View>
-      <Animated.Text
-        allowFontScaling={false}
+      <Animated.View
         style={[
-          styles.word,
+          place(LOGO_WORD.box),
           {
-            top: 346 * u,
-            fontSize: 97 * u,
-            lineHeight: 112 * u,
-            textShadowOffset: { width: 3 * u, height: 5 * u },
-            textShadowRadius: 4 * u,
             opacity: word,
-            transform: [{ translateY: word.interpolate({ inputRange: [0, 1], outputRange: [30 * u, 0] }) }],
+            transform: [{ translateY: word.interpolate({ inputRange: [0, 1], outputRange: [24 * u, 0] }) }],
           },
         ]}
       >
-        BouldR
-      </Animated.Text>
+        <SvgXml xml={xml.word} width="100%" height="100%" />
+      </Animated.View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  word: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    textAlign: 'center',
-    fontFamily: font.display,
-    color: color.ink,
-    textShadowColor: 'rgba(0,0,0,0.22)',
-  },
-});

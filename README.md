@@ -38,8 +38,7 @@ a chalk-grey background.
   hard offset shadow, like the wordmark.
 - **Type.** Jaro for headings, Inter for everything else. Grade labels use
   Inter ExtraBold, because Jaro's "C" reads as a bracket at small sizes.
-- **Icon and intro.** The logo is traced from the original and drawn in
-  code. The app icon is the climber gripping a hold, with no text, so it
+- **Icon and intro.** The logo is drawn from the original SVG. The app icon is the climber gripping a hold, with no text, so it
   reads at any size. There's a dark variant for iOS and a
   monochrome layer for Android themed icons. On launch, the splash shows the
   climber alone, then the holds pop in around him and the wordmark slides
@@ -52,9 +51,10 @@ a chalk-grey background.
 - expo-sqlite for storage, with migrations via `PRAGMA user_version`
 - expo-image-picker and expo-file-system for optional photos. Photos are
   copied into the app's documents folder, and only the file name is stored.
-- react-native-svg for the holds, icons and climber. The logo is drawn in
-  code too, and `python3 scripts/make-icons.py` renders the app icons and
-  splash image from the same shapes (macOS, uses `sips`).
+- react-native-svg for the holds, icons and climber. The logo comes from
+  `assets/bouldr-logo.svg`: `python3 scripts/logo_art.py` splits it into
+  parts for the app, and `python3 scripts/make-icons.py` renders the app icons
+  and splash image from the same parts (macOS, uses `sips`).
 - English and Swedish. The app follows the phone's language, and you can
   pick one under Settings. Strings live in one typed file
   (`src/lib/i18n.tsx`), so a missing translation fails the type check.

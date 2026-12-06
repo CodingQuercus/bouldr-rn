@@ -1,29 +1,22 @@
-import Svg, { Circle, Polyline } from 'react-native-svg';
+import { useMemo } from 'react';
+import { SvgXml } from 'react-native-svg';
 import { color } from '@/theme';
+import { LOGO_CLIMBER, LOGO_DEFS, type LogoPart } from './logoArt';
 
-/** Box the climber is drawn in, traced from the original 512px logo. */
-export const FIGURE_BOX = { width: 130, height: 270 };
-/** Where his raised right hand ends, in FIGURE_BOX units. Handy for putting a hold in it. */
-export const FIGURE_HAND = { x: 121, y: 5 };
+/** The logo's ink colour, which `ink` replaces. */
+const LOGO_INK = '#282828';
 
-/**
- * The climber from the logo: tall and lanky, the torso running straight into the
- * standing leg, the other leg stepping high, one arm bent and one reaching up.
- * `size` is his width; he's about twice as tall.
- */
+/** One part of the logo as its own drawing, cropped to the part's box. */
+export function logoPartXml(part: LogoPart, recolor?: [string, string]) {
+  const { x, y, w, h } = part.box;
+  let body = part.xml;
+  if (recolor) body = body.split(recolor[0]).join(recolor[1]);
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x} ${y} ${w} ${h}" fill="none">${LOGO_DEFS}${body}</svg>`;
+}
+
+/** The climber from the logo. `size` is his width; he's a bit over twice as tall. */
 export function StickFigure({ size = 120, ink = color.ink }: { size?: number; ink?: string }) {
-  const { width, height } = FIGURE_BOX;
-  return (
-    <Svg width={size} height={(size * height) / width} viewBox={`0 0 ${width} ${height}`}>
-      <Circle cx={72.5} cy={45.5} r={23.5} fill={ink} />
-      {/* torso and standing leg in one line */}
-      <Polyline points="67,68 87,263" stroke={ink} strokeWidth={21} fill="none" />
-      {/* high step */}
-      <Polyline points="66,152 12,146 10,208" stroke={ink} strokeWidth={16.5} fill="none" strokeLinejoin="miter" />
-      {/* bent arm */}
-      <Polyline points="66,84 26,90 27,50" stroke={ink} strokeWidth={14} fill="none" strokeLinejoin="miter" />
-      {/* reaching arm */}
-      <Polyline points="70,76 117,73 121,5" stroke={ink} strokeWidth={14} fill="none" strokeLinejoin="miter" />
-    </Svg>
-  );
+  const { w, h } = LOGO_CLIMBER.box;
+  const xml = useMemo(() => logoPartXml(LOGO_CLIMBER, [LOGO_INK, ink]), [ink]);
+  return <SvgXml xml={xml} width={size} height={(size * h) / w} />;
 }
