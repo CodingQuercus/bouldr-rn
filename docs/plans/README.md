@@ -6,7 +6,7 @@ what "done" means. Update the status here as work moves.
 | # | Feature | Size | Status |
 |---|---------|------|--------|
 | 1 | [Dark mode](01-dark-mode.md) | Large | Done |
-| 2 | [Full-screen photo](02-fullscreen-photo.md) | Small | Planned |
+| 2 | [Full-screen photo](02-fullscreen-photo.md) | Small | Done |
 | 3 | [Undo instead of confirming](03-undo.md) | Small–medium | Planned |
 | 4 | [Backup: export and import](04-backup.md) | Medium | Planned |
 | 5 | [V-scale grades](05-v-scale.md) | Medium | Planned |
@@ -23,6 +23,7 @@ in the other features is only built once. The rest can go in any order.
 - Log filtered by month or year
 - App icon, logo drawn from the original SVG, and launch intro
 - Dark mode
+- Full-screen photo
 
 ## Considered and dropped
 

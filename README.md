@@ -37,6 +37,9 @@ a chalk-grey background.
   can move it back. Sends are never archived: they stay in the log.
 - **Sticker buttons.** The main actions are lime with an ink outline and a
   hard offset shadow, like the wordmark.
+- **Full-screen photo.** Tap a route's photo to see all of it on black, to
+  make out the holds. Pinch or double-tap to zoom, drag around, and swipe
+  down to close.
 - **Dark mode.** Follows the phone, or can be set to light or dark in
   Settings. Colours are named by role in `src/theme.ts`, one palette per
   mode, and screens only use those names: there are no colour values
@@ -58,11 +61,13 @@ a chalk-grey background.
 - expo-sqlite for storage, with migrations via `PRAGMA user_version`
 - expo-image-picker and expo-file-system for optional photos. Photos are
   copied into the app's documents folder, and only the file name is stored.
+- react-native-gesture-handler and Reanimated for the full-screen photo:
+  pinch, double-tap and drag run on the UI thread.
 - react-native-svg for the holds, icons and climber. The logo comes from
   `assets/bouldr-logo.svg`: `python3 scripts/logo_art.py` splits it into
   parts for the app, and `python3 scripts/make-icons.py` renders the app icons
   and splash image from the same parts (macOS, uses `sips`).
-- English and Swedish. The app follows the phone's language, and you can
+- English and Swedish. The app follows the system language, and you can
   pick one under Settings. Strings live in one typed file
   (`src/lib/i18n.tsx`), so a missing translation fails the type check.
 
