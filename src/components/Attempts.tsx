@@ -1,0 +1,200 @@
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { formatShort, today } from '@/lib/dates';
+import { parseGrade } from '@/lib/grade';
+import { tick } from '@/lib/haptics';
+import { useI18n } from '@/lib/i18n';
+import type { Session } from '@/lib/store';
+import { color, font, holdColorsFor } from '@/theme';
+import { Icon, type IconName } from './Icon';
+
+const MAX_BARS = 8;
+const BAR_HEIGHT = 64;
+
+type Props = {
+  grade: string;
+  sessions: Session[];
+  sent: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+};
+
+/**
+ * Attempts on a route: a counter for today's session while it's a project,
+ * and one bar per session in the grade's colours.
+ */
+export function Attempts({ grade, sessions, sent, onAdd, onRemove }: Props) {
+  const { t, lang } = useI18n();
+  const colors = holdColorsFor(parseGrade(grade).number);
+  const total = sessions.reduce((sum, s) => sum + s.count, 0);
+  const day = today();
+  const todayCount = sessions.find((s) => s.day === day)?.count ?? 0;
+
+  // The total jumps a little when an attempt is added.
+  const bump = useRef(new Animated.Value(1)).current;
+  const previous = useRef(total);
+  useEffect(() => {
+    if (total > previous.current) {
+      bump.setValue(1.3);
+      Animated.spring(bump, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true }).start();
+    }
+    previous.current = total;
+  }, [total, bump]);
+
+  if (sent && total === 0) return null;
+
+  const shown = sessions.slice(-MAX_BARS);
+  const peak = Math.max(...shown.map((s) => s.count), 1);
+  const flash = sent && total === 1;
+
+  return (
+    <View style={styles.card}>
+      {/* Summary first, the bars as evidence, then today's counter as its own row. */}
+      <Text style={styles.label}>{t.attempts.title}</Text>
+      <View style={styles.totalRow}>
+        <Animated.Text style={[styles.total, { transform: [{ scale: bump }] }]}>{total}</Animated.Text>
+        {total > 0 && <Text style={styles.sessions}>{t.attempts.sessions(sessions.length)}</Text>}
+      </View>
+
+      {sent && (
+        <View style={styles.sentRow}>
+          {flash && (
+            <View style={styles.flash}>
+              <Text style={styles.flashText}>{t.attempts.flash}</Text>
+            </View>
+          )}
+          <Text style={styles.sentText}>{flash ? t.attempts.flashHint : t.attempts.sentOn(total)}</Text>
+        </View>
+      )}
+
+      {total === 0 ? (
+        <Text style={styles.empty}>{t.attempts.empty}</Text>
+      ) : (
+        <View style={styles.chart} accessible accessibilityLabel={shown.map((s) => `${formatShort(s.day, lang)}: ${s.count}`).join(', ')}>
+          {shown.map((s) => {
+            const isToday = s.day === day;
+            return (
+              <View key={s.day} style={styles.column}>
+                <Text style={styles.barValue}>{s.count}</Text>
+                {/* Drawn like a hold: contrasting outline, light body, darker facet on top. */}
+                <View style={[styles.bar, { height: Math.max(14, (s.count / peak) * BAR_HEIGHT), backgroundColor: colors.outline }]}>
+                  <View style={[styles.barBody, { backgroundColor: colors.light }]}>
+                    <View style={[styles.facet, { backgroundColor: colors.dark }]} />
+                  </View>
+                </View>
+                <Text style={[styles.barDay, isToday && styles.barToday]} numberOfLines={1}>
+                  {isToday ? t.attempts.today : formatShort(s.day, lang)}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+
+      {!sent && (
+        <View style={styles.todayRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.todayTitle}>{t.attempts.today}</Text>
+            <Text style={styles.todayHint}>{t.attempts.todayHint}</Text>
+          </View>
+          <StepButton
+            icon="minus"
+            label={t.attempts.remove}
+            disabled={todayCount === 0}
+            onPress={() => {
+              tick();
+              onRemove();
+            }}
+          />
+          <Text style={styles.todayCount} accessibilityLabel={`${t.attempts.today}: ${t.attempts.count(todayCount)}`}>
+            {todayCount}
+          </Text>
+          <StepButton
+            icon="plus"
+            label={t.attempts.add}
+            fill={color.lime}
+            onPress={() => {
+              tick();
+              onAdd();
+            }}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Round sticker button for the counter: ink outline and a hard shadow it sinks into. */
+function StepButton({ icon, label, onPress, disabled, fill = color.card }: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  fill?: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      hitSlop={6}
+      style={[styles.stepWrap, disabled && { opacity: 0.3 }]}
+    >
+      {({ pressed }) => (
+        <View>
+          <View style={styles.stepShadow} />
+          <View style={[styles.step, { backgroundColor: fill }, pressed && { transform: [{ translateX: 3 }, { translateY: 3 }] }]}>
+            <Icon name={icon} size={20} weight={3} />
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: color.card, borderRadius: 18, padding: 16, marginTop: 20 },
+  label: { fontFamily: font.semibold, fontSize: 14, color: color.muted },
+  totalRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 2 },
+  total: { fontFamily: font.display, fontSize: 48, lineHeight: 54, color: color.ink },
+  sessions: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
+  todayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 18,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
+  },
+  todayTitle: { fontFamily: font.semibold, fontSize: 16, color: color.ink },
+  todayHint: { fontFamily: font.regular, fontSize: 13, color: color.muted, marginTop: 2 },
+  // Inter, not Jaro: Jaro's zero reads as a solid block.
+  todayCount: { fontFamily: font.grade, fontSize: 24, color: color.ink, minWidth: 32, textAlign: 'center' },
+  stepWrap: { paddingRight: 3, paddingBottom: 3 },
+  stepShadow: { position: 'absolute', left: 3, top: 3, right: -3, bottom: -3, borderRadius: 23, backgroundColor: color.ink },
+  step: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 2.5,
+    borderColor: color.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  flash: { backgroundColor: color.lime, borderWidth: 2, borderColor: color.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+  flashText: { fontFamily: font.display, fontSize: 16, color: color.ink },
+  sentText: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
+  empty: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.inkSoft, marginTop: 10 },
+  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 },
+  column: { width: 36, alignItems: 'center' },
+  barValue: { fontFamily: font.grade, fontSize: 11, color: color.inkSoft, marginBottom: 4 },
+  bar: { width: 24, borderRadius: 8, padding: 3 },
+  barBody: { flex: 1, borderRadius: 5, overflow: 'hidden' },
+  facet: { height: '38%' },
+  barDay: { fontFamily: font.medium, fontSize: 10, color: color.muted, marginTop: 6 },
+  barToday: { fontFamily: font.semibold, color: color.ink },
+});
