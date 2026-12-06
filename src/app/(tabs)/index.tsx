@@ -58,18 +58,26 @@ export default function ProjectsScreen() {
             {projects.length > 0 && hardest && (
               <View style={styles.hero}>
                 <View style={styles.heroText}>
-                  <Text style={styles.heroBig}>{projects.length}</Text>
-                  <Text style={styles.heroLabel}>{t.projects.inProgress(projects.length)}</Text>
+                  <View accessible accessibilityLabel={`${projects.length} ${t.projects.inProgress(projects.length)}`}>
+                    <Text maxFontSizeMultiplier={1.2} style={styles.heroBig}>
+                      {projects.length}
+                    </Text>
+                    <Text maxFontSizeMultiplier={1.6} style={styles.heroLabel}>
+                      {t.projects.inProgress(projects.length)}
+                    </Text>
+                  </View>
                   {oldest && (
-                    <Text style={styles.heroSub} numberOfLines={2}>
+                    <Text style={styles.heroSub} maxFontSizeMultiplier={1.8}>
                       {t.projects.longest}
                       <Text style={styles.heroStrong}>{routeTitle(oldest) || show(oldest.grade)}</Text>, {t.projects.days(daysSince(oldest.createdAt))}
                     </Text>
                   )}
                 </View>
-                <View style={styles.heroHold}>
+                <View style={styles.heroHold} accessible accessibilityLabel={t.common.hardest(t.common.grade(show(hardest.grade)))}>
                   <GradeHold grade={hardest.grade} size={88} tilt={-10} />
-                  <Text style={styles.heroHoldLabel}>{t.projects.hardest}</Text>
+                  <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
+                    {t.projects.hardest}
+                  </Text>
                 </View>
               </View>
             )}
@@ -96,8 +104,12 @@ export default function ProjectsScreen() {
               style={({ pressed }) => [styles.archived, pressed && { opacity: 0.6 }]}
             >
               <Icon name="archive" size={18} tint={c.textSoft} />
-              <Text style={styles.archivedText}>{t.projects.archived}</Text>
-              <Text style={styles.archivedCount}>{archived.length}</Text>
+              <Text style={styles.archivedText} maxFontSizeMultiplier={1.8}>
+                {t.projects.archived}
+              </Text>
+              <Text style={styles.archivedCount} maxFontSizeMultiplier={1.8}>
+                {archived.length}
+              </Text>
               <Icon name="chevron" size={16} tint={c.muted} />
             </Pressable>
           ) : undefined
@@ -136,7 +148,7 @@ const useStyles = makeStyles((c) => ({
   heroStrong: { fontFamily: font.semibold, color: c.heroText },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4 },
-  sortRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
+  sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
   archived: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -144,7 +156,8 @@ const useStyles = makeStyles((c) => ({
     marginHorizontal: 16,
     marginTop: 24,
     paddingHorizontal: 16,
-    height: 52,
+    minHeight: 52,
+    paddingVertical: 10,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: c.line,

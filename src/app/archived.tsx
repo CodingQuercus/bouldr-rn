@@ -37,7 +37,9 @@ export default function ArchivedScreen() {
         ListHeaderComponent={
           <View style={{ marginBottom: 16 }}>
             <ScreenTitle title={t.archived.title} />
-            <Text style={styles.body}>{archived.length > 0 ? t.archived.body : t.archived.empty}</Text>
+            <Text style={styles.body} maxFontSizeMultiplier={1.8}>
+              {archived.length > 0 ? t.archived.body : t.archived.empty}
+            </Text>
           </View>
         }
         renderItem={({ item }) => {

@@ -28,6 +28,8 @@ export function Button({ label, onPress, icon, variant = 'sticker', style, disab
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
       style={[sticker && { paddingRight: SHADOW, paddingBottom: SHADOW }, style]}
     >
       {({ pressed }) => (
@@ -43,7 +45,9 @@ export function Button({ label, onPress, icon, variant = 'sticker', style, disab
             ]}
           >
             {icon && <Icon name={icon} size={20} tint={v.text} weight={2.4} />}
-            <Text style={[styles.label, { color: v.text }]}>{label}</Text>
+            <Text maxFontSizeMultiplier={1.5} style={[styles.label, { color: v.text }]}>
+              {label}
+            </Text>
           </View>
         </View>
       )}
@@ -71,6 +75,7 @@ const useStyles = makeStyles((c) => ({
     minHeight: 54,
     borderRadius: 14,
     paddingHorizontal: 20,
+    paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

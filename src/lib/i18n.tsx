@@ -13,6 +13,8 @@ const en = {
     delete: 'Delete',
     untitled: 'Untitled',
     grade: (g: string) => `Grade ${g}`,
+    /** Read out for the big hold next to a summary. */
+    hardest: (g: string) => `Hardest: ${g}`,
   },
   projects: {
     title: 'Projects',
@@ -56,6 +58,9 @@ const en = {
     toProjects: 'Go to projects',
     progressTitle: 'Hardest per month',
     progress: (from: string, to: string) => `From ${from} to ${to}`,
+    /** One row of the pyramid, read out: "Grade 6: 3 sent, 1 project". */
+    pyramidRow: (grade: string, sent: number, projects: number): string =>
+      [`${grade}:`, [sent > 0 && `${sent} sent`, projects > 0 && (projects === 1 ? '1 project' : `${projects} projects`)].filter(Boolean).join(', ')].join(' '),
   },
   undo: {
     action: 'Undo',
@@ -183,6 +188,7 @@ const sv: Strings = {
     delete: 'Radera',
     untitled: 'Utan namn',
     grade: (g) => `Grad ${g}`,
+    hardest: (g) => `Svåraste: ${g}`,
   },
   projects: {
     title: 'Projekt',
@@ -227,6 +233,8 @@ const sv: Strings = {
     toProjects: 'Till projekten',
     progressTitle: 'Svårast per månad',
     progress: (from, to) => `Från ${from} till ${to}`,
+    pyramidRow: (grade, sent, projects) =>
+      [`${grade}:`, [sent > 0 && `${sent} toppade`, projects > 0 && `${projects} projekt`].filter(Boolean).join(', ')].join(' '),
   },
   undo: {
     action: 'Ångra',

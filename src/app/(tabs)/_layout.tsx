@@ -54,7 +54,10 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               )}
               <Icon name={tab.icon} size={22} tint={focused ? c.ink : c.muted} weight={focused ? 2.5 : 2} />
             </View>
-            <Text style={[styles.label, focused && styles.labelActive]}>{label}</Text>
+            {/* Three tabs share the width: the labels grow, but not past what fits. */}
+            <Text maxFontSizeMultiplier={1.6} numberOfLines={1} style={[styles.label, focused && styles.labelActive]}>
+              {label}
+            </Text>
           </Pressable>
         );
       })}

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatShort, today } from '@/lib/dates';
 import { parseGrade } from '@/lib/grade';
 import { tick } from '@/lib/haptics';
@@ -46,6 +46,13 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
     previous.current = total;
   }, [total, bump]);
 
+  // VoiceOver stays on the + or − button, so say the new count out loud.
+  const lastToday = useRef(todayCount);
+  useEffect(() => {
+    if (todayCount !== lastToday.current) AccessibilityInfo.announceForAccessibility(`${t.attempts.today}: ${t.attempts.count(todayCount)}`);
+    lastToday.current = todayCount;
+  }, [todayCount, t]);
+
   if (!active && total === 0) return null;
 
   const shown = sessions.slice(-MAX_BARS);
@@ -55,10 +62,22 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
   return (
     <View style={styles.card}>
       {/* Summary first, the bars as evidence, then today's counter as its own row. */}
-      <Text style={styles.label}>{t.attempts.title}</Text>
-      <View style={styles.totalRow}>
-        <Animated.Text style={[styles.total, { transform: [{ scale: bump }] }]}>{total}</Animated.Text>
-        {total > 0 && <Text style={styles.sessions}>{t.attempts.sessions(sessions.length)}</Text>}
+      <Text style={styles.label} maxFontSizeMultiplier={1.8}>
+        {t.attempts.title}
+      </Text>
+      <View
+        style={styles.totalRow}
+        accessible
+        accessibilityLabel={[t.attempts.count(total), total > 0 && t.attempts.sessions(sessions.length)].filter(Boolean).join(' ')}
+      >
+        <Animated.Text maxFontSizeMultiplier={1.3} style={[styles.total, { transform: [{ scale: bump }] }]}>
+          {total}
+        </Animated.Text>
+        {total > 0 && (
+          <Text style={styles.sessions} maxFontSizeMultiplier={1.8}>
+            {t.attempts.sessions(sessions.length)}
+          </Text>
+        )}
       </View>
 
       {sent && (
@@ -75,19 +94,22 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
       {total === 0 ? (
         <Text style={styles.empty}>{t.attempts.empty}</Text>
       ) : (
-        <View style={styles.chart} accessible accessibilityLabel={shown.map((s) => `${formatShort(s.day, lang)}: ${s.count}`).join(', ')}>
+        <View style={styles.chart} accessible accessibilityLabel={`${t.attempts.perSession}: ${shown.map((s) => `${formatShort(s.day, lang)} ${t.attempts.count(s.count)}`).join(', ')}`}>
           {shown.map((s) => {
             const isToday = s.day === day;
             return (
               <View key={s.day} style={styles.column}>
-                <Text style={styles.barValue}>{s.count}</Text>
+                {/* The columns are narrow; VoiceOver reads the whole chart from its label instead. */}
+                <Text maxFontSizeMultiplier={1.3} style={styles.barValue}>
+                  {s.count}
+                </Text>
                 {/* Drawn like a hold: contrasting outline, light body, darker facet on top. */}
                 <View style={[styles.bar, { height: Math.max(14, (s.count / peak) * BAR_HEIGHT), backgroundColor: colors.outline }]}>
                   <View style={[styles.barBody, { backgroundColor: colors.light }]}>
                     <View style={[styles.facet, { backgroundColor: colors.dark }]} />
                   </View>
                 </View>
-                <Text style={[styles.barDay, isToday && styles.barToday]} numberOfLines={1}>
+                <Text maxFontSizeMultiplier={1.1} style={[styles.barDay, isToday && styles.barToday]} numberOfLines={1}>
                   {isToday ? t.attempts.today : formatShort(s.day, lang)}
                 </Text>
               </View>
@@ -99,8 +121,13 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
       {active && (
         <View style={styles.todayRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.todayTitle}>{t.attempts.today}</Text>
-            <Text style={styles.todayHint}>{t.attempts.todayHint}</Text>
+            {/* Shares the row with the counter, so it stops growing at 1.8× to keep words whole. */}
+            <Text style={styles.todayTitle} maxFontSizeMultiplier={1.8}>
+              {t.attempts.today}
+            </Text>
+            <Text style={styles.todayHint} maxFontSizeMultiplier={1.8}>
+              {t.attempts.todayHint}
+            </Text>
           </View>
           <StepButton
             icon="minus"
@@ -111,7 +138,7 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
               onRemove();
             }}
           />
-          <Text style={styles.todayCount} accessibilityLabel={`${t.attempts.today}: ${t.attempts.count(todayCount)}`}>
+          <Text maxFontSizeMultiplier={1.5} style={styles.todayCount} accessibilityLabel={`${t.attempts.today}: ${t.attempts.count(todayCount)}`}>
             {todayCount}
           </Text>
           <StepButton
@@ -169,6 +196,7 @@ const useStyles = makeStyles((c) => ({
   sessions: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
   todayRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
     marginTop: 18,

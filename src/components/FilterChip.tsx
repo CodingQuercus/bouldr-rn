@@ -17,7 +17,9 @@ export function FilterChip({ label, active, onPress }: { label: string; active: 
       accessibilityState={{ selected: active }}
       style={[styles.chip, active && styles.active]}
     >
-      <Text style={[styles.text, active && styles.textActive]}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.8} style={[styles.text, active && styles.textActive]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -25,7 +27,8 @@ export function FilterChip({ label, active, onPress }: { label: string; active: 
 const useStyles = makeStyles((c) => ({
   chip: {
     paddingHorizontal: 14,
-    height: 34,
+    minHeight: 34,
+    paddingVertical: 6,
     borderRadius: 17,
     justifyContent: 'center',
     borderWidth: 1.5,

@@ -60,14 +60,18 @@ export function Progress({ sends, kind, year }: Props) {
   const first = present[0];
   const top = hardest(present)!;
   const current = today().slice(0, 7);
-  const label = `${t.log.progressTitle}: ${months
+  // The title above is its own heading, so the chart's label is just the months.
+  const label = months
     .map((m, i) => (best[i] ? `${monthName(`${m}-01`, lang)} ${show(best[i]!)}` : null))
     .filter(Boolean)
-    .join(', ')}`;
+    .join(', ');
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{t.log.progressTitle}</Text>
+      <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.8}>
+        {t.log.progressTitle}
+      </Text>
+      {/* Twelve narrow columns: labels only grow a little, and VoiceOver reads the chart from its label. */}
       <View style={styles.chart} accessible accessibilityLabel={label}>
         {months.map((m, i) => {
           const g = best[i];
@@ -76,7 +80,7 @@ export function Progress({ sends, kind, year }: Props) {
             <View key={m} style={styles.column}>
               {g && colors ? (
                 <>
-                  <Text style={styles.grade} numberOfLines={1}>
+                  <Text maxFontSizeMultiplier={1.2} style={styles.grade} numberOfLines={1}>
                     {show(g)}
                   </Text>
                   {/* Drawn like a hold: contrasting outline, light body, darker facet on top. */}
@@ -89,14 +93,16 @@ export function Progress({ sends, kind, year }: Props) {
               ) : (
                 <View style={styles.empty} />
               )}
-              <Text style={[styles.month, m === current && styles.monthNow]} numberOfLines={1}>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.month, m === current && styles.monthNow]} numberOfLines={1}>
                 {shortMonth(m, lang)}
               </Text>
             </View>
           );
         })}
       </View>
-      {gradeRank(top) > gradeRank(first) && <Text style={styles.caption}>{t.log.progress(show(first), show(top))}</Text>}
+      {gradeRank(top) > gradeRank(first) && <Text style={styles.caption} maxFontSizeMultiplier={1.8}>
+          {t.log.progress(show(first), show(top))}
+        </Text>}
     </View>
   );
 }

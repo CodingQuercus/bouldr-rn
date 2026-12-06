@@ -62,7 +62,7 @@ export default function LogScreen() {
   const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
   const flashes = inPeriod.filter((r) => attemptTotal(r.id) === 1).length;
   // Open projects are only drawn when the period is still going.
-  const { scale } = useGradeScale();
+  const { scale, show } = useGradeScale();
   const rows = useMemo(() => pyramid(isCurrent ? [...inPeriod, ...projects] : inPeriod, scale), [inPeriod, projects, isCurrent, scale]);
 
   const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
@@ -120,21 +120,34 @@ export default function LogScreen() {
                         {kind !== 'all' && (
                           <StepButton icon="back" label={t.log.previous} disabled={!canPrev} onPress={() => setKey(shiftKey(kind, key, -1))} />
                         )}
-                        <Text style={styles.periodText} numberOfLines={1}>
+                        <Text style={styles.periodText} numberOfLines={2} maxFontSizeMultiplier={1.8}>
                           {label}
                         </Text>
                         {kind !== 'all' && (
                           <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => setKey(shiftKey(kind, key, 1))} />
                         )}
                       </View>
-                      <Animated.Text style={[styles.big, { transform: [{ scale: bump }] }]}>{inPeriod.length}</Animated.Text>
-                      <Text style={styles.bigLabel}>{t.log.sends(inPeriod.length)}</Text>
-                      {!!sub && <Text style={styles.sub}>{sub}</Text>}
+                      {/* One element for VoiceOver: "7 sends", not "7" and then "sends". */}
+                      <View accessible accessibilityLabel={`${inPeriod.length} ${t.log.sends(inPeriod.length)}`}>
+                        <Animated.Text maxFontSizeMultiplier={1.2} style={[styles.big, { transform: [{ scale: bump }] }]}>
+                          {inPeriod.length}
+                        </Animated.Text>
+                        <Text maxFontSizeMultiplier={1.6} style={styles.bigLabel}>
+                          {t.log.sends(inPeriod.length)}
+                        </Text>
+                      </View>
+                      {!!sub && (
+                        <Text style={styles.sub} maxFontSizeMultiplier={1.8}>
+                          {sub}
+                        </Text>
+                      )}
                     </View>
                     {best && (
-                      <View style={styles.heroHold}>
+                      <View style={styles.heroHold} accessible accessibilityLabel={t.common.hardest(t.common.grade(show(best)))}>
                         <GradeHold grade={best} size={88} tilt={10} />
-                        <Text style={styles.heroHoldLabel}>{t.log.hardest}</Text>
+                        <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
+                          {t.log.hardest}
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -142,7 +155,11 @@ export default function LogScreen() {
                     <>
                       <View style={styles.divider} />
                       <Pyramid rows={rows} />
-                      {isCurrent && projects.length > 0 && <Text style={styles.caption}>{t.log.caption}</Text>}
+                      {isCurrent && projects.length > 0 && (
+                        <Text style={styles.caption} maxFontSizeMultiplier={1.8}>
+                          {t.log.caption}
+                        </Text>
+                      )}
                     </>
                   )}
                 </View>
@@ -164,7 +181,13 @@ export default function LogScreen() {
         }
         renderSectionHeader={({ section }) =>
           // A single month already names itself in the card above.
-          kind === 'month' ? <View style={{ height: 20 }} /> : <Text style={styles.month}>{section.title}</Text>
+          kind === 'month' ? (
+            <View style={{ height: 20 }} />
+          ) : (
+            <Text style={styles.month} accessibilityRole="header" maxFontSizeMultiplier={1.5}>
+              {section.title}
+            </Text>
+          )
         }
         renderItem={({ item }) => {
           const tries = attemptTotal(item.id);
@@ -200,7 +223,7 @@ function StepButton({ icon, label, disabled, onPress }: { icon: IconName; label:
 
 const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.bg },
-  filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 6 },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginTop: 6 },
   hero: { marginHorizontal: 16, marginTop: 18, backgroundColor: c.hero, borderRadius: 22, padding: 20 },
   heroTop: { flexDirection: 'row', minHeight: 132 },
   period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },

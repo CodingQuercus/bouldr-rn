@@ -109,7 +109,9 @@ export default function RouteDetailScreen() {
         )}
 
         <View style={[styles.info, uri && { paddingTop: 44 }]}>
-          <Text style={[styles.title, !title && { color: c.muted }]}>{title || t.common.untitled}</Text>
+          <Text style={[styles.title, !title && { color: c.muted }]} accessibilityRole="header" maxFontSizeMultiplier={1.6}>
+            {title || t.common.untitled}
+          </Text>
           <View style={styles.chips}>
             {route.sentAt ? (
               <Chip text={t.route.sent(formatDay(route.sentAt, lang))} icon="check" strong />
@@ -133,7 +135,9 @@ export default function RouteDetailScreen() {
           />
           {!!body && (
             <View style={styles.notes}>
-              <Text style={styles.notesLabel}>{t.route.notes}</Text>
+              <Text style={styles.notesLabel} maxFontSizeMultiplier={1.8}>
+                {t.route.notes}
+              </Text>
               <Text style={styles.notesText}>{body}</Text>
             </View>
           )}
@@ -155,7 +159,10 @@ export default function RouteDetailScreen() {
               style={({ pressed }) => [styles.archive, pressed && { opacity: 0.5 }]}
             >
               <Icon name="archive" size={16} tint={c.textSoft} />
-              <Text style={styles.archiveText}>{t.route.archive}</Text>
+              {/* The bottom bar doesn't scroll, so its text only grows as much as the button's. */}
+              <Text style={styles.archiveText} maxFontSizeMultiplier={1.5}>
+                {t.route.archive}
+              </Text>
             </Pressable>
           </>
         )}
@@ -185,7 +192,9 @@ function Chip({ text, icon, strong }: { text: string; icon?: IconName; strong?: 
   return (
     <View style={[styles.chip, strong && styles.chipStrong]}>
       {icon && <Icon name={icon} size={14} tint={strong ? c.onSelectedAccent : c.textSoft} weight={strong ? 3 : 2.4} />}
-      <Text style={[styles.chipText, strong && styles.chipTextStrong]}>{text}</Text>
+      <Text maxFontSizeMultiplier={1.8} style={[styles.chipText, strong && styles.chipTextStrong]}>
+        {text}
+      </Text>
     </View>
   );
 }
@@ -222,7 +231,8 @@ const useStyles = makeStyles((c) => ({
     gap: 6,
     backgroundColor: c.glass,
     paddingHorizontal: 12,
-    height: 34,
+    minHeight: 34,
+    paddingVertical: 6,
     borderRadius: 17,
   },
   addPhotoText: { fontFamily: font.medium, fontSize: 13, color: c.text },
@@ -234,7 +244,8 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
-    height: 30,
+    minHeight: 30,
+    paddingVertical: 5,
     borderRadius: 15,
     backgroundColor: c.card,
   },
@@ -244,7 +255,7 @@ const useStyles = makeStyles((c) => ({
   notes: { backgroundColor: c.card, borderRadius: 18, padding: 16, marginTop: 20 },
   notesLabel: { fontFamily: font.semibold, fontSize: 14, color: c.muted, marginBottom: 6 },
   notesText: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: c.text },
-  archive: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, marginTop: 4 },
+  archive: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, marginTop: 4 },
   archiveText: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
   bottom: { paddingHorizontal: 20, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
 }));

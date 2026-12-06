@@ -11,7 +11,8 @@ export function ScreenTitle({ title, trailing }: { title: string; trailing?: Rea
   const styles = useStyles();
   return (
     <View style={styles.titleRow}>
-      <Text style={styles.title} accessibilityRole="header">
+      {/* A 44 pt display title already reads at any size: it grows a little, not with body text. */}
+      <Text style={styles.title} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
         {title}
       </Text>
       {trailing}
@@ -33,7 +34,9 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
         </View>
         <StickFigure size={76} />
       </View>
-      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyTitle} maxFontSizeMultiplier={1.5}>
+        {title}
+      </Text>
       <Text style={styles.emptyBody}>{body}</Text>
       {action && <View style={{ marginTop: 22, alignSelf: 'stretch' }}>{action}</View>}
     </View>
@@ -49,7 +52,7 @@ const useStyles = makeStyles((c) => ({
     paddingTop: 8,
     paddingBottom: 14,
   },
-  title: { fontFamily: font.display, fontSize: 44, lineHeight: 50, color: c.text },
+  title: { flexShrink: 1, fontFamily: font.display, fontSize: 44, lineHeight: 50, color: c.text },
   empty: { alignItems: 'center', paddingHorizontal: 36, paddingTop: 24 },
   scene: { width: 200, height: 170, alignItems: 'center', justifyContent: 'flex-end', marginBottom: 18 },
   sceneHold: { position: 'absolute', right: 28, top: -6 },

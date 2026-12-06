@@ -136,7 +136,7 @@ function UndoBar({ message, tabBarHeight, onHeight, onUndo }: {
       onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
     >
       <View style={styles.bar} accessibilityLiveRegion="polite">
-        <Text style={styles.message} numberOfLines={2}>
+        <Text style={styles.message} numberOfLines={3} maxFontSizeMultiplier={1.8}>
           {message}
         </Text>
         <Pressable
@@ -147,7 +147,9 @@ function UndoBar({ message, tabBarHeight, onHeight, onUndo }: {
           style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}
         >
           <Icon name="undo" size={16} tint={c.ink} weight={2.6} />
-          <Text style={styles.buttonText}>{t.undo.action}</Text>
+          <Text style={styles.buttonText} maxFontSizeMultiplier={1.5}>
+            {t.undo.action}
+          </Text>
         </Pressable>
       </View>
     </Animated.View>

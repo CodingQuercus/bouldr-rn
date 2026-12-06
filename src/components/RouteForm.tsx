@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Alert,
   KeyboardAvoidingView,
   Platform,
@@ -93,6 +94,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
   const submit = (then: (input: RouteInput) => Promise<void> | void) => {
     if (number == null) {
       setGradeError(true);
+      AccessibilityInfo.announceForAccessibility(t.form.gradeError);
       return;
     }
     if (saving) return;
@@ -114,9 +116,13 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
     <SafeAreaView style={styles.screen} edges={['bottom']}>
       <View style={styles.header}>
         <Pressable onPress={onCancel} hitSlop={12} accessibilityRole="button" style={styles.headerSide}>
-          <Text style={styles.cancel}>{t.common.cancel}</Text>
+          <Text style={styles.cancel} maxFontSizeMultiplier={1.5}>
+            {t.common.cancel}
+          </Text>
         </Pressable>
-        <Text style={styles.headerTitle}>{title}</Text>
+        <Text style={styles.headerTitle} accessibilityRole="header" maxFontSizeMultiplier={1.5}>
+          {title}
+        </Text>
         <View style={styles.headerSide} />
       </View>
 
@@ -183,6 +189,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
           <TextInput
             value={name}
             onChangeText={setName}
+            accessibilityLabel={t.form.name}
             placeholder={t.form.namePlaceholder}
             placeholderTextColor={c.muted}
             style={styles.input}
@@ -193,6 +200,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
           <TextInput
             value={notes}
             onChangeText={setNotes}
+            accessibilityLabel={t.form.notes}
             placeholder={t.form.notesPlaceholder}
             placeholderTextColor={c.muted}
             style={[styles.input, styles.notes]}
@@ -226,7 +234,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
 function Label({ text, optional }: { text: string; optional?: string }) {
   const styles = useStyles();
   return (
-    <Text style={styles.label}>
+    <Text style={styles.label} maxFontSizeMultiplier={1.8}>
       {text}
       {optional && <Text style={styles.optional}>  {optional}</Text>}
     </Text>
@@ -279,7 +287,8 @@ const useStyles = makeStyles((c) => ({
     paddingTop: 16,
     paddingBottom: 8,
   },
-  headerSide: { width: 70 },
+  // Equal sides keep the title centred whatever size Cancel is.
+  headerSide: { flex: 1, alignItems: 'flex-start' },
   cancel: { fontFamily: font.medium, fontSize: 16, color: c.textSoft },
   headerTitle: { fontFamily: font.display, fontSize: 24, color: c.text },
   content: { paddingHorizontal: 20, paddingBottom: 24 },
@@ -293,7 +302,7 @@ const useStyles = makeStyles((c) => ({
   letters: { flexDirection: 'row', gap: 8, marginTop: 12 },
   key: {
     flex: 1,
-    height: 46,
+    minHeight: 46,
     borderRadius: 12,
     backgroundColor: c.card,
     borderWidth: 1.5,
@@ -318,7 +327,8 @@ const useStyles = makeStyles((c) => ({
   photoPick: { flexDirection: 'row', gap: 10 },
   photoButton: {
     flex: 1,
-    height: 84,
+    minHeight: 84,
+    paddingVertical: 12,
     borderRadius: 14,
     borderWidth: 1.5,
     borderStyle: 'dashed',

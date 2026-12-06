@@ -108,38 +108,38 @@ export default function SettingsScreen() {
           <Text style={styles.version}>{t.settings.version('2.0')}</Text>
         </View>
 
-        <Text style={styles.section}>{t.settings.language}</Text>
-        <Segment options={languages} value={pref} onChange={setPref} />
-        {pref === 'system' && <Text style={styles.hint}>{t.settings.systemHint(languageNames[systemLang])}</Text>}
+        <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.language}</Text>
+        <Segment label={t.settings.language} options={languages} value={pref} onChange={setPref} />
+        {pref === 'system' && <Text style={styles.hint} maxFontSizeMultiplier={1.8}>{t.settings.systemHint(languageNames[systemLang])}</Text>}
 
-        <Text style={styles.section}>{t.settings.appearance}</Text>
-        <Segment options={modes} value={theme.pref} onChange={theme.setPref} />
-        {theme.pref === 'system' && <Text style={styles.hint}>{t.settings.appearanceHint}</Text>}
+        <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.appearance}</Text>
+        <Segment label={t.settings.appearance} options={modes} value={theme.pref} onChange={theme.setPref} />
+        {theme.pref === 'system' && <Text style={styles.hint} maxFontSizeMultiplier={1.8}>{t.settings.appearanceHint}</Text>}
 
-        <Text style={styles.section}>{t.settings.grades}</Text>
-        <Segment options={scales} value={grades.scale} onChange={grades.setScale} />
-        <Text style={styles.hint}>{t.settings.gradesHint}</Text>
+        <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.grades}</Text>
+        <Segment label={t.settings.grades} options={scales} value={grades.scale} onChange={grades.setScale} />
+        <Text style={styles.hint} maxFontSizeMultiplier={1.8}>{t.settings.gradesHint}</Text>
 
-        <Text style={styles.section}>{t.settings.yourData}</Text>
+        <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.yourData}</Text>
         <View style={styles.card}>
           <Row label={t.settings.projects} value={t.settings.count(projects.length)} />
           <Row label={t.settings.sends} value={t.settings.count(sends.length)} />
           {archived.length > 0 && <Row label={t.settings.archived} value={t.settings.count(archived.length)} />}
           <Row label={t.settings.photos} value={t.settings.count(photos)} last />
         </View>
-        <Text style={styles.hint}>{t.settings.localOnly}</Text>
+        <Text style={styles.hint} maxFontSizeMultiplier={1.8}>{t.settings.localOnly}</Text>
 
-        <Text style={styles.section}>{t.settings.backup}</Text>
+        <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.backup}</Text>
         <View style={styles.card}>
           <Row label={t.settings.lastExport} value={lastExport ? formatDay(lastExport, lang) : t.settings.never} last />
         </View>
-        <Text style={styles.hint}>{t.settings.backupHint}</Text>
+        <Text style={styles.hint} maxFontSizeMultiplier={1.8}>{t.settings.backupHint}</Text>
         <View style={[styles.actions, { marginTop: 14 }]}>
           <Button label={t.settings.exportBackup} variant="ink" icon="export" onPress={doExport} disabled={busy || routes.length === 0} />
           <Button label={t.settings.importBackup} variant="plain" icon="import" onPress={doImport} disabled={busy} />
         </View>
 
-        <Text style={styles.section}>{t.settings.demo}</Text>
+        <Text style={styles.section} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.demo}</Text>
         <View style={styles.actions}>
           <Button
             label={t.settings.addExamples}
@@ -157,10 +157,15 @@ export default function SettingsScreen() {
 }
 
 /** A row of choices where one is picked, like iOS's segmented control. */
-function Segment<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+function Segment<T extends string>({ label, options, value, onChange }: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
   const styles = useStyles();
   return (
-    <View style={styles.segment} accessibilityRole="radiogroup">
+    <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((o) => {
         const active = value === o.value;
         return (
@@ -175,7 +180,10 @@ function Segment<T extends string>({ options, value, onChange }: { options: { va
             accessibilityState={{ checked: active }}
             style={[styles.segmentItem, active && styles.segmentActive]}
           >
-            <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{o.label}</Text>
+            {/* Up to three choices share one row: they grow, but keep their words whole. */}
+            <Text maxFontSizeMultiplier={1.5} style={[styles.segmentText, active && styles.segmentTextActive]}>
+              {o.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -186,7 +194,8 @@ function Segment<T extends string>({ options, value, onChange }: { options: { va
 function Row({ label, value, last }: { label: string; value: string; last?: boolean }) {
   const styles = useStyles();
   return (
-    <View style={[styles.row, !last && styles.rowLine]}>
+    // Read as one line: "Projects, 4".
+    <View style={[styles.row, !last && styles.rowLine]} accessible accessibilityLabel={`${label}, ${value}`}>
       <Text style={styles.rowLabel}>{label}</Text>
       <Text style={styles.rowValue}>{value}</Text>
     </View>
@@ -201,12 +210,12 @@ const useStyles = makeStyles((c) => ({
   version: { fontFamily: font.medium, fontSize: 12, color: c.muted, marginTop: 8 },
   section: { fontFamily: font.display, fontSize: 22, color: c.text, paddingHorizontal: 20, marginTop: 26, marginBottom: 10 },
   segment: { flexDirection: 'row', backgroundColor: c.card, borderRadius: 16, marginHorizontal: 16, padding: 4, gap: 4 },
-  segmentItem: { flex: 1, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  segmentItem: { flex: 1, minHeight: 42, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   segmentActive: { backgroundColor: c.selected },
-  segmentText: { fontFamily: font.medium, fontSize: 15, color: c.textSoft },
+  segmentText: { fontFamily: font.medium, fontSize: 15, color: c.textSoft, textAlign: 'center' },
   segmentTextActive: { fontFamily: font.semibold, color: c.onSelectedAccent },
   card: { backgroundColor: c.card, borderRadius: 18, marginHorizontal: 16, paddingHorizontal: 16 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 15 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12, paddingVertical: 15 },
   rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },
   rowLabel: { fontFamily: font.medium, fontSize: 16, color: c.text },
   rowValue: { fontFamily: font.regular, fontSize: 16, color: c.textSoft },
