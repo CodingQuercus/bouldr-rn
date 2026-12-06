@@ -1,4 +1,4 @@
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { daysAgo, today } from './dates';
 import type { AttemptRow, Route, RouteInput } from './db';
@@ -28,7 +28,12 @@ type Store = {
   attemptTotal(id: number): number;
   /** Adds or removes one attempt in today's session. */
   logAttempt(id: number, delta: 1 | -1): Promise<void>;
+  /** Hides a route right away. It stays in the database until purge, so it can be restored. */
   remove(id: number): Promise<void>;
+  /** Brings back a route that was removed but not yet purged. */
+  restore(id: number): Promise<void>;
+  /** Deletes a removed route for real, with its attempts and photo. */
+  purge(id: number): Promise<void>;
   clearAll(): Promise<void>;
   /** Adds the demo routes in the given language and returns how many. */
   addExamples(lang: Lang): Promise<number>;
@@ -45,7 +50,7 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     const [rows, tries] = await Promise.all([
-      db.getAllAsync<Route>('SELECT * FROM routes ORDER BY id DESC'),
+      db.getAllAsync<Route>('SELECT * FROM routes WHERE deletedAt IS NULL ORDER BY id DESC'),
       db.getAllAsync<AttemptRow>('SELECT * FROM attempts WHERE count > 0 ORDER BY day'),
     ]);
     setRoutes(rows);
@@ -54,8 +59,9 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
   }, [db]);
 
   useEffect(() => {
-    reload();
-  }, [reload]);
+    // Anything still waiting on an undo when the app was closed is gone for good.
+    purgeDeleted(db).then(reload);
+  }, [db, reload]);
 
   const value = useMemo<Store>(() => {
     const projects = routes
@@ -129,11 +135,15 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
         await reload();
       },
       async remove(id) {
-        const old = routes.find((r) => r.id === id);
-        await db.runAsync('DELETE FROM routes WHERE id = ?', id);
-        await db.runAsync('DELETE FROM attempts WHERE routeId = ?', id);
-        deleteImage(old?.image);
+        await db.runAsync('UPDATE routes SET deletedAt = ? WHERE id = ?', new Date().toISOString(), id);
         await reload();
+      },
+      async restore(id) {
+        await db.runAsync('UPDATE routes SET deletedAt = NULL WHERE id = ?', id);
+        await reload();
+      },
+      async purge(id) {
+        await purgeDeleted(db, id);
       },
       async clearAll() {
         await db.runAsync('DELETE FROM routes');
@@ -161,6 +171,18 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
   }, [attempts, db, ready, reload, routes]);
 
   return <RoutesContext.Provider value={value}>{children}</RoutesContext.Provider>;
+}
+
+/** Deletes removed routes for real: one, or all of them. Only rows already marked deleted. */
+async function purgeDeleted(db: SQLiteDatabase, id?: number) {
+  const where = id == null ? 'deletedAt IS NOT NULL' : 'deletedAt IS NOT NULL AND id = ?';
+  const args = id == null ? [] : [id];
+  const gone = await db.getAllAsync<Pick<Route, 'id' | 'image'>>(`SELECT id, image FROM routes WHERE ${where}`, args);
+  for (const r of gone) {
+    await db.runAsync('DELETE FROM attempts WHERE routeId = ?', r.id);
+    await db.runAsync('DELETE FROM routes WHERE id = ?', r.id);
+    deleteImage(r.image);
+  }
 }
 
 export function useRoutes(): Store {
