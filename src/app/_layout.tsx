@@ -1,0 +1,47 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { migrate } from '@/lib/db';
+import { LanguageProvider } from '@/lib/i18n';
+import { RoutesProvider } from '@/lib/store';
+import { color } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+export const unstable_settings = { anchor: '(tabs)' };
+
+export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    Jaro_400Regular: require('../../assets/fonts/Jaro_400Regular.ttf'),
+    Inter_400Regular: require('../../assets/fonts/Inter_400Regular.ttf'),
+    Inter_500Medium: require('../../assets/fonts/Inter_500Medium.ttf'),
+    Inter_600SemiBold: require('../../assets/fonts/Inter_600SemiBold.ttf'),
+    Inter_700Bold: require('../../assets/fonts/Inter_700Bold.ttf'),
+    Inter_800ExtraBold: require('../../assets/fonts/Inter_800ExtraBold.ttf'),
+  });
+
+  useEffect(() => {
+    if (loaded || error) SplashScreen.hideAsync();
+  }, [loaded, error]);
+
+  if (!loaded && !error) return null;
+
+  return (
+    <LanguageProvider>
+    <SQLiteProvider databaseName="bouldr.db" onInit={migrate}>
+      <RoutesProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.chalk } }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="route/[id]" />
+          <Stack.Screen name="new" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="edit/[id]" options={{ presentation: 'modal' }} />
+        </Stack>
+      </RoutesProvider>
+    </SQLiteProvider>
+    </LanguageProvider>
+  );
+}
