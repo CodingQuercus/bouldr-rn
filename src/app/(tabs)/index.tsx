@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { FilterChip } from '@/components/FilterChip';
 import { GradeHold } from '@/components/Hold';
 import { Icon } from '@/components/Icon';
 import { RouteCard } from '@/components/RouteCard';
@@ -59,8 +60,8 @@ export default function ProjectsScreen() {
             )}
             {projects.length > 1 && (
               <View style={styles.sortRow}>
-                <Chip label={t.projects.newest} active={sort === 'newest'} onPress={() => setSort('newest')} />
-                <Chip label={t.projects.hardestSort} active={sort === 'hardest'} onPress={() => setSort('hardest')} />
+                <FilterChip label={t.projects.newest} active={sort === 'newest'} onPress={() => setSort('newest')} />
+                <FilterChip label={t.projects.hardestSort} active={sort === 'hardest'} onPress={() => setSort('hardest')} />
               </View>
             )}
           </View>
@@ -101,19 +102,6 @@ export default function ProjectsScreen() {
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      style={[styles.chip, active && styles.chipActive]}
-    >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.chalk },
   hero: {
@@ -134,18 +122,6 @@ const styles = StyleSheet.create({
   heroHold: { width: 110, alignItems: 'center', marginTop: -40, marginRight: -6 },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0', marginTop: 4 },
   sortRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
-  chip: {
-    paddingHorizontal: 14,
-    height: 34,
-    borderRadius: 17,
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: color.line,
-    backgroundColor: color.card,
-  },
-  chipActive: { backgroundColor: color.ink, borderColor: color.ink },
-  chipText: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
-  chipTextActive: { color: '#FFFFFF' },
   archived: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,38 +1,92 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { SectionList, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { FilterChip } from '@/components/FilterChip';
 import { GradeHold } from '@/components/Hold';
+import { Icon, type IconName } from '@/components/Icon';
 import { Pyramid } from '@/components/Pyramid';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
-import { formatDay, formatMonth, today } from '@/lib/dates';
+import { formatDay, formatMonth, monthName, today } from '@/lib/dates';
 import type { Route } from '@/lib/db';
 import { hardest } from '@/lib/grade';
+import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { pyramid, useRoutes } from '@/lib/store';
 import { color, font } from '@/theme';
 
-/** Everything you've topped, grouped by month, with a grade pyramid on top. */
+type Kind = 'all' | 'year' | 'month';
+
+/**
+ * A period is a prefix of sentAt: '' for all time, 'YYYY' for a year, 'YYYY-MM' for a month.
+ * That way "sent in this period" is just startsWith.
+ */
+function currentKey(kind: Kind): string {
+  return kind === 'all' ? '' : today().slice(0, kind === 'year' ? 4 : 7);
+}
+
+function shiftKey(kind: Kind, key: string, delta: number): string {
+  if (kind === 'year') return String(Number(key) + delta);
+  if (kind === 'month') {
+    const [y, m] = key.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+  return key;
+}
+
+/** Everything you've sent, filtered to a month, a year or all time, with a grade pyramid on top. */
 export default function LogScreen() {
-  const { sends, routes, ready, attemptTotal } = useRoutes();
+  const { sends, projects, ready, attemptTotal } = useRoutes();
   const { t, lang } = useI18n();
+  const [kind, setKind] = useState<Kind>('all');
+  const [key, setKey] = useState('');
+
+  const pick = (next: Kind) => {
+    setKind(next);
+    setKey(currentKey(next));
+  };
+
+  const isCurrent = key === '' || today().startsWith(key);
+  const oldest = sends[sends.length - 1]?.sentAt ?? today();
+  // The earliest period worth stepping back to is the one with the first send.
+  const canPrev = kind !== 'all' && key > oldest.slice(0, key.length);
+
+  const inPeriod = useMemo(() => sends.filter((r) => r.sentAt!.startsWith(key)), [sends, key]);
+  const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
+  const flashes = inPeriod.filter((r) => attemptTotal(r.id) === 1).length;
+  // Open projects are only drawn when the period is still going.
+  const rows = useMemo(() => pyramid(isCurrent ? [...inPeriod, ...projects] : inPeriod), [inPeriod, projects, isCurrent]);
+
+  const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
+  const inline = (k: string) => (kind === 'month' ? monthName(`${k}-01`, lang) : k);
+
+  const sub = [
+    canPrev && t.log.compare(inPeriod.length - sends.filter((r) => r.sentAt!.startsWith(shiftKey(kind, key, -1))).length, inline(shiftKey(kind, key, -1)), kind === 'month'),
+    flashes > 0 && t.log.flashes(flashes),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const sections = useMemo(() => {
     const groups: { title: string; data: Route[] }[] = [];
-    for (const r of sends) {
+    for (const r of inPeriod) {
       const title = formatMonth(r.sentAt!, lang);
       const last = groups[groups.length - 1];
       if (last?.title === title) last.data.push(r);
       else groups.push({ title, data: [r] });
     }
     return groups;
-  }, [sends, lang]);
+  }, [inPeriod, lang]);
 
-  const best = useMemo(() => hardest(sends.map((r) => r.grade)), [sends]);
-  const thisMonth = useMemo(() => sends.filter((r) => r.sentAt!.slice(0, 7) === today().slice(0, 7)).length, [sends]);
-  const rows = useMemo(() => pyramid(routes), [routes]);
+  // The big number jumps a little when the period changes.
+  const bump = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    bump.setValue(0.7);
+    Animated.spring(bump, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
+  }, [key, bump]);
 
   if (!ready) return <SafeAreaView style={styles.screen} edges={['top']} />;
 
@@ -48,30 +102,64 @@ export default function LogScreen() {
           <View>
             <ScreenTitle title={t.log.title} />
             {sends.length > 0 && (
-              <View style={styles.hero}>
-                <View style={styles.stats}>
-                  <Stat value={String(sends.length)} label={t.log.sends} />
-                  <Stat value={String(thisMonth)} label={t.log.thisMonth} />
-                  <View style={styles.best}>
-                    {best && <GradeHold grade={best} size={58} tilt={8} />}
-                    <Text style={styles.statLabel}>{t.log.hardest}</Text>
-                  </View>
+              <>
+                <View style={styles.filters}>
+                  <FilterChip label={t.log.allTime} active={kind === 'all'} onPress={() => pick('all')} />
+                  <FilterChip label={t.log.year} active={kind === 'year'} onPress={() => pick('year')} />
+                  <FilterChip label={t.log.month} active={kind === 'month'} onPress={() => pick('month')} />
                 </View>
-                <View style={styles.divider} />
-                <Pyramid rows={rows} />
-                <Text style={styles.caption}>{t.log.caption}</Text>
-              </View>
+                <View style={styles.hero}>
+                  <View style={styles.heroTop}>
+                    <View style={{ flex: 1 }}>
+                      <View style={styles.period}>
+                        {kind !== 'all' && (
+                          <StepButton icon="back" label={t.log.previous} disabled={!canPrev} onPress={() => setKey(shiftKey(kind, key, -1))} />
+                        )}
+                        <Text style={styles.periodText} numberOfLines={1}>
+                          {label}
+                        </Text>
+                        {kind !== 'all' && (
+                          <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => setKey(shiftKey(kind, key, 1))} />
+                        )}
+                      </View>
+                      <Animated.Text style={[styles.big, { transform: [{ scale: bump }] }]}>{inPeriod.length}</Animated.Text>
+                      <Text style={styles.bigLabel}>{t.log.sends(inPeriod.length)}</Text>
+                      {!!sub && <Text style={styles.sub}>{sub}</Text>}
+                    </View>
+                    {best && (
+                      <View style={styles.heroHold}>
+                        <GradeHold grade={best} size={104} tilt={10} />
+                        <Text style={styles.heroHoldLabel}>{t.log.hardest}</Text>
+                      </View>
+                    )}
+                  </View>
+                  {rows.length > 0 && (
+                    <>
+                      <View style={styles.divider} />
+                      <Pyramid rows={rows} />
+                      {isCurrent && projects.length > 0 && <Text style={styles.caption}>{t.log.caption}</Text>}
+                    </>
+                  )}
+                </View>
+              </>
             )}
           </View>
         }
         ListEmptyComponent={
-          <EmptyState
-            title={t.log.emptyTitle}
-            body={t.log.emptyBody}
-            action={<Button label={t.log.toProjects} variant="ink" onPress={() => router.navigate('/')} />}
-          />
+          sends.length === 0 ? (
+            <EmptyState
+              title={t.log.emptyTitle}
+              body={t.log.emptyBody}
+              action={<Button label={t.log.toProjects} variant="ink" onPress={() => router.navigate('/')} />}
+            />
+          ) : (
+            <Text style={styles.nothing}>{t.log.nothingIn(inline(key), kind === 'month')}</Text>
+          )
         }
-        renderSectionHeader={({ section }) => <Text style={styles.month}>{section.title}</Text>}
+        renderSectionHeader={({ section }) =>
+          // A single month already names itself in the card above.
+          kind === 'month' ? <View style={{ height: 20 }} /> : <Text style={styles.month}>{section.title}</Text>
+        }
         renderItem={({ item }) => {
           const tries = attemptTotal(item.id);
           const extra = tries === 1 ? t.attempts.flash : tries > 1 ? t.attempts.count(tries) : null;
@@ -83,24 +171,40 @@ export default function LogScreen() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function StepButton({ icon, label, disabled, onPress }: { icon: IconName; label: string; disabled: boolean; onPress: () => void }) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
+    <Pressable
+      onPress={() => {
+        tick();
+        onPress();
+      }}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      hitSlop={8}
+      style={({ pressed }) => [styles.step, disabled && { opacity: 0.25 }, pressed && { opacity: 0.6 }]}
+    >
+      <Icon name={icon} size={14} tint="#FFFFFF" weight={2.8} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.chalk },
-  hero: { marginHorizontal: 16, marginTop: 4, backgroundColor: color.ink, borderRadius: 22, padding: 20 },
-  stats: { flexDirection: 'row', alignItems: 'flex-end' },
-  stat: { flex: 1 },
-  statValue: { fontFamily: font.display, fontSize: 44, lineHeight: 48, color: color.lime },
-  statLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0' },
-  best: { alignItems: 'center', width: 76 },
+  filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 6 },
+  hero: { marginHorizontal: 16, marginTop: 18, backgroundColor: color.ink, borderRadius: 22, padding: 20 },
+  heroTop: { flexDirection: 'row', minHeight: 132 },
+  period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  periodText: { fontFamily: font.semibold, fontSize: 14, color: '#FFFFFF', flexShrink: 1 },
+  step: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#2E2E2C', alignItems: 'center', justifyContent: 'center' },
+  big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: color.lime, alignSelf: 'flex-start' },
+  bigLabel: { fontFamily: font.semibold, fontSize: 16, color: '#FFFFFF', marginTop: -2 },
+  sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#B4B4B0', marginTop: 10 },
+  heroHold: { width: 110, alignItems: 'center', marginTop: -40, marginRight: -6 },
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: '#B4B4B0', marginTop: 4 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#3A3A3A', marginVertical: 16 },
   caption: { fontFamily: font.regular, fontSize: 12, color: '#8D8D8A', marginTop: 12 },
   month: { fontFamily: font.display, fontSize: 24, color: color.ink, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },
+  nothing: { fontFamily: font.regular, fontSize: 15, color: color.inkSoft, textAlign: 'center', paddingHorizontal: 32, paddingTop: 28 },
 });

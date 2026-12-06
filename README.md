@@ -24,7 +24,9 @@ a chalk-grey background.
   silhouette, so you can tell routes apart by colour and shape, the way taped
   grades work at a gym.
 - **Grade pyramid from holds.** In the log, every route is a small hold:
-  solid ones are sent, dashed ones are still projects.
+  solid ones are sent, dashed ones are still projects. The log can be
+  filtered to a month or a year and stepped back through time, with the
+  sends compared to the period before.
 - **Attempts per project.** A route counts your goes, one session per day.
   The route screen has a counter for today and a bar per session, drawn
   like the holds. Sending counts as an attempt, so a first-try send shows

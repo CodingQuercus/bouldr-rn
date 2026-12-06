@@ -40,6 +40,13 @@ export function formatMonth(day: string, lang: Lang): string {
   return `${name[0].toUpperCase()}${name.slice(1)} ${y}`;
 }
 
+/** A month as it reads mid-sentence: "November" / "november", with the year if it isn't this year. */
+export function monthName(day: string, lang: Lang): string {
+  const { y, m } = parts(day);
+  const name = months[lang][m - 1];
+  return y === new Date().getFullYear() ? name : `${name} ${y}`;
+}
+
 /** Whole days from one YYYY-MM-DD to a later one. */
 export function daysBetween(from: string, to: string): number {
   const a = parts(from);
