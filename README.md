@@ -1,0 +1,64 @@
+# BouldR
+
+A bouldering log for iOS and Android, built with Expo and React Native.
+
+Save the problems you're working on, mark them as sent, and watch your
+grade pyramid fill up. A grade is all a route needs. Name, notes and a photo
+are optional.
+
+<p>
+  <img src="docs/screenshots/1-projects.png" width="19%" alt="Projects">
+  <img src="docs/screenshots/2-log.png" width="19%" alt="Log">
+  <img src="docs/screenshots/3-route.png" width="19%" alt="Route">
+  <img src="docs/screenshots/4-form.png" width="19%" alt="Edit route">
+  <img src="docs/screenshots/5-settings.png" width="19%" alt="Settings">
+</p>
+
+## Design
+
+The visual language comes from the BouldR logo: faceted climbing holds in two
+tones with a contrasting outline, a black stick figure, the Jaro wordmark and
+a chalk-grey background.
+
+- **Grades are holds.** Each grade number (3–8) gets its own hold colour and
+  silhouette, so you can tell routes apart by colour and shape, the way taped
+  grades work at a gym.
+- **Grade pyramid from holds.** In the log, every route is a small hold:
+  solid ones are sent, dashed ones are still projects.
+- **Attempts per project.** A route counts your goes, one session per day.
+  The route screen has a counter for today and a bar per session, drawn
+  like the holds. Sending counts as an attempt, so a first-try send shows
+  up as a **Flash**.
+- **Sticker buttons.** The main actions are lime with an ink outline and a
+  hard offset shadow, like the wordmark.
+- **Type.** Jaro for headings, Inter for everything else. Grade labels use
+  Inter ExtraBold, because Jaro's "C" reads as a bracket at small sizes.
+
+## Stack
+
+- Expo SDK 58, React Native 0.88, TypeScript
+- Expo Router (tabs plus modal stack)
+- expo-sqlite for storage, with migrations via `PRAGMA user_version`
+- expo-image-picker and expo-file-system for optional photos. Photos are
+  copied into the app's documents folder, and only the file name is stored.
+- react-native-svg for the holds, icons and climber
+- English and Swedish. The app follows the phone's language, and you can
+  pick one under Settings. Strings live in one typed file
+  (`src/lib/i18n.tsx`), so a missing translation fails the type check.
+
+## Run it
+
+```bash
+npm install
+npx expo start
+```
+
+Scan the QR code with the Expo Go app on your phone, or press `i` to open the
+iOS simulator. To try the app without a climbing history, go to
+**Settings → Add example routes**.
+
+## History
+
+v1 was a native Android app in Kotlin and Jetpack Compose, written for a
+university course. v2 is a rewrite for both platforms with a design system
+built from the logo.
