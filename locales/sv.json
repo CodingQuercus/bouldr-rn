@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "BouldR använder kameran så att du kan fota en rutt.",
+    "NSPhotoLibraryUsageDescription": "BouldR använder dina bilder så att du kan spara en bild på en rutt."
+  }
+}
