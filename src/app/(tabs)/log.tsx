@@ -143,7 +143,7 @@ export default function LogScreen() {
                       )}
                     </View>
                     {best && (
-                      <View style={styles.heroHold} accessible accessibilityLabel={t.common.hardest(t.common.grade(show(best)))}>
+                      <View style={styles.heroHold} accessible accessibilityLabel={t.log.hardestA11y(t.common.grade(show(best)))}>
                         <GradeHold grade={best} size={88} tilt={10} />
                         <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
                           {t.log.hardest}
@@ -233,7 +233,7 @@ const useStyles = makeStyles((c) => ({
   bigLabel: { fontFamily: font.semibold, fontSize: 16, color: c.heroText, marginTop: -2 },
   sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4 },
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.heroLine, marginVertical: 16 },
   caption: { fontFamily: font.regular, fontSize: 12, color: c.heroCaption, marginTop: 12 },
   month: { fontFamily: font.display, fontSize: 24, color: c.text, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },

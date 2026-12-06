@@ -73,12 +73,17 @@ export default function ProjectsScreen() {
                     </Text>
                   )}
                 </View>
-                <View style={styles.heroHold} accessible accessibilityLabel={t.common.hardest(t.common.grade(show(hardest.grade)))}>
+                <Pressable
+                  style={({ pressed }) => [styles.heroHold, pressed && { opacity: 0.6 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.projects.hardestA11y(t.common.grade(show(hardest.grade)))}
+                  onPress={() => router.push(`/route/${hardest.id}`)}
+                >
                   <GradeHold grade={hardest.grade} size={88} tilt={-10} />
                   <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
                     {t.projects.hardest}
                   </Text>
-                </View>
+                </Pressable>
               </View>
             )}
             {projects.length > 1 && (
@@ -147,7 +152,7 @@ const useStyles = makeStyles((c) => ({
   heroSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
   heroStrong: { fontFamily: font.semibold, color: c.heroText },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4 },
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
   archived: {
     flexDirection: 'row',

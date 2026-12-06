@@ -17,7 +17,8 @@ some screens read in pieces and larger text sizes broke words in half.
 - The pyramid reads one line per grade: "Grade 6: 3 sent, 1 project". Before,
   only the bare number was read.
 - The summaries read as one element: "7 sends", "3 projects in progress", and
-  "Hardest: Grade 6B+" for the big hold.
+  "Hardest send: Grade 6B+" or "Hardest project: Grade 7A" for the big hold.
+  On Projects the hold is a button that opens that route.
 - Headings are marked as headings: Settings sections, Log months, the route
   title, the form title and the chart titles, so the rotor can jump between them.
 - Settings rows read "Projects, 4"; each segmented control is named after its
