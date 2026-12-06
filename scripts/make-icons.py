@@ -23,7 +23,6 @@ P = logo_art.PARTS
 
 INK = '#282828'
 CHALK = '#F3F3F3'
-LIME = '#B6F27A'
 
 
 def recolor(xml, pairs):
@@ -43,40 +42,20 @@ def group(xml, move=(0, 0), scale=1.0, centre=(0, 0)):
     return f'<g transform="translate({mx} {my}) translate({cx} {cy}) scale({scale}) translate({-cx} {-cy})">{xml}</g>'
 
 
-def climber(reach=True, body=True):
-    lines = P['climber']['xml'].split('\n')
-    # logo_art puts the reaching arm last (two shapes).
-    parts = (lines[:-2] if body else []) + (lines[-2:] if reach else [])
-    return '\n'.join(parts)
-
-
-# The icon: the climber's raised hand on the purple hold, his high foot on the orange
-# one. The holds keep the size they have next to him in the logo, so the scale reads
-# right, and the reaching arm is drawn over the hold so the hand grips it.
-def grip(style):
-    purple, orange, body, reach = P['purple']['xml'], P['orange']['xml'], climber(reach=False), climber(body=False)
-    if style == 'lime':  # outlines in ink, like stickers, so they hold up on lime
-        purple = recolor(purple, [('#BBF388', INK)])
-        orange = recolor(orange, [('#00A27B', INK)])
-    if style == 'dark':
-        body, reach = recolor(body, [(INK, CHALK)]), recolor(reach, [(INK, CHALK)])
-    if style == 'mono':
-        purple, orange, body, reach = (silhouette(x, '#000000') for x in (purple, orange, body, reach))
-    hand_x, hand_y = logo_art.HAND
-    grip_x, grip_y = 451.7, 212  # where on the purple hold the hand lands
-    return (group(orange, move=(126, 94), scale=0.6, centre=(125, 266))
-            + body
-            + group(purple, move=(hand_x - grip_x, hand_y - grip_y))
-            + reach)
-
-
-GRIP_BOUNDS = (213, 26, 503, 443)
 MARK_BOUNDS = (62, 45, 574, 438)
 
 
-def mark():
-    """The logo without the wordmark."""
-    return ''.join(P[k]['xml'] for k in ('green', 'purple', 'teal', 'orange', 'climber'))
+def mark(style='light'):
+    """
+    The icon: the logo without the wordmark, the climber among his four holds.
+    dark: a chalk climber, for a dark background. mono: one colour for themed icons.
+    """
+    xml = ''.join(P[k]['xml'] for k in ('green', 'purple', 'teal', 'orange', 'climber'))
+    if style == 'dark':
+        xml = recolor(xml, [(INK, CHALK)])
+    if style == 'mono':
+        xml = silhouette(xml, '#000000')
+    return xml
 
 
 def framed(content, bounds, fill, bg=None, size=1024):
@@ -108,15 +87,15 @@ def render(name, content, opaque=False, size=None, folder=ASSETS):
 
 
 def main():
-    # iOS and the default icon.
-    render('icon.png', framed(grip('lime'), GRIP_BOUNDS, 0.76, LIME), opaque=True)
+    # iOS and the default icon: the logo mark on chalk, like the logo itself.
+    render('icon.png', framed(mark(), MARK_BOUNDS, 0.84, CHALK), opaque=True)
     # iOS dark mode: the system draws the dark background, so it stays transparent.
-    render('icon-dark.png', framed(grip('dark'), GRIP_BOUNDS, 0.76))
+    render('icon-dark.png', framed(mark('dark'), MARK_BOUNDS, 0.84))
     # Android adaptive icon: launchers crop to a circle or squircle, so keep to the middle.
-    render('adaptive-icon.png', framed(grip('lime'), GRIP_BOUNDS, 0.56))
+    render('adaptive-icon.png', framed(mark(), MARK_BOUNDS, 0.56))
     # Android 13 themed icons: one colour, the launcher tints it.
-    render('adaptive-icon-mono.png', framed(grip('mono'), GRIP_BOUNDS, 0.56))
-    render('favicon.png', framed(grip('lime'), GRIP_BOUNDS, 0.76, LIME), size=48)
+    render('adaptive-icon-mono.png', framed(mark('mono'), MARK_BOUNDS, 0.56))
+    render('favicon.png', framed(mark(), MARK_BOUNDS, 0.9, CHALK), size=48)
     # Splash: the climber alone, where he stands in the logo, on a canvas the logo's
     # shape at 2x. app.json shows it as wide as the intro's logo, so he doesn't move.
     render('splash.png',

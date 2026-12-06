@@ -38,11 +38,11 @@ a chalk-grey background.
   hard offset shadow, like the wordmark.
 - **Type.** Jaro for headings, Inter for everything else. Grade labels use
   Inter ExtraBold, because Jaro's "C" reads as a bracket at small sizes.
-- **Icon and intro.** The logo is drawn from the original SVG. The app icon is the climber gripping a hold, with no text, so it
-  reads at any size. There's a dark variant for iOS and a
+- **Icon and intro.** The logo is drawn from the original SVG. The app icon
+  is the logo without the wordmark, with a dark variant for iOS and a
   monochrome layer for Android themed icons. On launch, the splash shows the
-  climber alone, then the holds pop in around him and the wordmark slides
-  up (skipped when Reduce Motion is on).
+  climber alone, then the holds pop in around him and the wordmark slides up
+  (skipped when Reduce Motion is on).
 
 ## Stack
 
