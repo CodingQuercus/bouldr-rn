@@ -10,6 +10,7 @@ import { migrate } from '@/lib/db';
 import { LanguageProvider } from '@/lib/i18n';
 import { RoutesProvider } from '@/lib/store';
 import { ThemeProvider, useTheme } from '@/lib/theme';
+import { UndoProvider } from '@/lib/undo';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -40,7 +41,9 @@ export default function RootLayout() {
         <Root>
           <SQLiteProvider databaseName="bouldr.db" onInit={migrate}>
             <RoutesProvider>
-              <AppStack />
+              <UndoProvider>
+                <AppStack />
+              </UndoProvider>
             </RoutesProvider>
           </SQLiteProvider>
           {!introDone && <Intro onReady={hideSplash} onDone={finishIntro} />}

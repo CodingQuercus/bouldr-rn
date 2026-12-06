@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef } from 'react';
-import { Alert, Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
@@ -13,6 +13,7 @@ import { useI18n } from '@/lib/i18n';
 import { imageUri } from '@/lib/images';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
+import { useUndo } from '@/lib/undo';
 import { font } from '@/theme';
 
 /**
@@ -23,8 +24,14 @@ export default function RouteDetailScreen() {
   const { c } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, setSent, setArchived, remove, sessions, logAttempt } = useRoutes();
-  const route = get(Number(id));
+  const { get, setSent, setArchived, remove, restore, purge, sessions, logAttempt } = useRoutes();
+  const undo = useUndo();
+  // After a delete the route is gone from the store while this screen is still sliding away:
+  // keep drawing the last one we had instead of a blank screen.
+  const found = get(Number(id));
+  const last = useRef(found);
+  if (found) last.current = found;
+  const route = found ?? last.current;
   const bounce = useRef(new Animated.Value(1)).current;
   const { t, lang } = useI18n();
 
@@ -44,18 +51,22 @@ export default function RouteDetailScreen() {
     Animated.spring(bounce, { toValue: 1, friction: 3, tension: 140, useNativeDriver: true }).start();
   };
 
-  const confirmDelete = () =>
-    Alert.alert(t.route.deleteTitle, t.route.deleteBody, [
-      { text: t.common.cancel, style: 'cancel' },
-      {
-        text: t.common.delete,
-        style: 'destructive',
-        onPress: () => {
-          router.back();
-          remove(route.id);
-        },
-      },
-    ]);
+  // No "are you sure?": the route goes, and the bar at the bottom brings it back.
+  const deleteRoute = () => {
+    const id = route.id;
+    router.back();
+    remove(id);
+    undo.show(t.undo.deleted, () => restore(id), () => purge(id));
+  };
+
+  // Archiving tidies the route out of the projects list, so go back to the list it left.
+  const archiveRoute = () => {
+    const id = route.id;
+    tick();
+    router.back();
+    setArchived(id, true);
+    undo.show(t.undo.archived, () => setArchived(id, false));
+  };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -63,7 +74,7 @@ export default function RouteDetailScreen() {
         <RoundButton icon="back" label={t.route.back} onPress={() => router.back()} />
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <RoundButton icon="edit" label={t.route.edit} onPress={() => router.push(`/edit/${route.id}`)} />
-          <RoundButton icon="trash" label={t.common.delete} onPress={confirmDelete} />
+          <RoundButton icon="trash" label={t.common.delete} onPress={deleteRoute} />
         </View>
       </View>
 
@@ -136,10 +147,7 @@ export default function RouteDetailScreen() {
           <>
             <Button label={t.route.markSent} icon="check" onPress={top} />
             <Pressable
-              onPress={() => {
-                tick();
-                setArchived(route.id, true);
-              }}
+              onPress={archiveRoute}
               accessibilityRole="button"
               hitSlop={4}
               style={({ pressed }) => [styles.archive, pressed && { opacity: 0.5 }]}

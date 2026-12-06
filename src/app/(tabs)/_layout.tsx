@@ -5,6 +5,7 @@ import { HoldShape } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
 import { useI18n, type Strings } from '@/lib/i18n';
 import { makeStyles, useTheme } from '@/lib/theme';
+import { useReportTabBarHeight } from '@/lib/undo';
 import { font } from '@/theme';
 
 const tabs: Record<string, { label: keyof Strings['tabs']; icon: IconName }> = {
@@ -19,8 +20,12 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
+  const reportHeight = useReportTabBarHeight();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View
+      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}
+      onLayout={(e) => reportHeight(e.nativeEvent.layout.height)}
+    >
       {state.routes.map((route, index) => {
         const tab = tabs[route.name];
         if (!tab) return null;

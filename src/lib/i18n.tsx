@@ -55,6 +55,11 @@ const en = {
     emptyBody: 'When you mark a project as sent it shows up here, grouped by month.',
     toProjects: 'Go to projects',
   },
+  undo: {
+    action: 'Undo',
+    deleted: 'Route deleted',
+    archived: 'Route archived',
+  },
   photo: {
     close: 'Close',
     label: (name: string) => `Photo of ${name}`,
@@ -73,8 +78,6 @@ const en = {
     moveBack: 'Move back to projects',
     archive: 'Route was taken down',
     archived: (day: string) => `Taken down ${day}`,
-    deleteTitle: 'Delete route?',
-    deleteBody: "The route and its photo will be gone. This can't be undone.",
   },
   attempts: {
     title: 'Attempts',
@@ -199,6 +202,11 @@ const sv: Strings = {
     emptyBody: 'När du markerar ett projekt som toppat hamnar det här, sorterat efter månad.',
     toProjects: 'Till projekten',
   },
+  undo: {
+    action: 'Ångra',
+    deleted: 'Rutten raderad',
+    archived: 'Rutten arkiverad',
+  },
   photo: {
     close: 'Stäng',
     label: (name) => `Bild på ${name}`,
@@ -217,8 +225,6 @@ const sv: Strings = {
     moveBack: 'Flytta tillbaka till projekt',
     archive: 'Rutten är nedskruvad',
     archived: (day) => `Nedskruvad ${day}`,
-    deleteTitle: 'Radera rutten?',
-    deleteBody: 'Rutten och dess bild försvinner. Det går inte att ångra.',
   },
   attempts: {
     title: 'Försök',

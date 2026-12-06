@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { FilterChip } from '@/components/FilterChip';
@@ -12,6 +13,7 @@ import { daysSince, formatDay } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
 import { byRank, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
+import { useUndoBarHeight } from '@/lib/undo';
 import { font } from '@/theme';
 
 type Sort = 'newest' | 'hardest';
@@ -23,6 +25,14 @@ export default function ProjectsScreen() {
   const { projects, archived, ready, attemptTotal } = useRoutes();
   const [sort, setSort] = useState<Sort>('newest');
   const { t, lang } = useI18n();
+
+  // The New route button rises above the undo bar while it's up.
+  const barHeight = useUndoBarHeight();
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    lift.value = withTiming(barHeight ? barHeight + 8 : 0, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }, [barHeight, lift]);
+  const fabStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
 
   const sorted = useMemo(() => (sort === 'hardest' ? [...projects].sort(byRank) : projects), [projects, sort]);
   const hardest = useMemo(() => [...projects].sort(byRank)[0], [projects]);
@@ -97,9 +107,9 @@ export default function ProjectsScreen() {
         )}
       />
       {projects.length > 0 && (
-        <View style={styles.fab}>
+        <Animated.View style={[styles.fab, fabStyle]}>
           <Button label={t.projects.newRoute} icon="plus" onPress={() => router.push('/new')} />
-        </View>
+        </Animated.View>
       )}
     </SafeAreaView>
   );
