@@ -32,6 +32,9 @@ a chalk-grey background.
   solid ones are sent, dashed ones are still projects. The log can be
   filtered to a month or a year and stepped back through time, with the
   sends compared to the period before.
+- **Hardest per month.** Under the pyramid, one bar per month as tall as the
+  hardest send that month, drawn in that grade's colours, so you can see
+  whether you're getting stronger.
 - **Attempts per project.** A route counts your goes, one session per day.
   The route screen has a counter for today and a bar per session, drawn
   like the holds. Sending counts as an attempt, so a first-try send shows
