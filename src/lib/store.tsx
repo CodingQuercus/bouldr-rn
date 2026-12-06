@@ -1,9 +1,11 @@
+import type { File } from 'expo-file-system';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { daysAgo, today } from './dates';
 import type { AttemptRow, Route, RouteInput } from './db';
 import { gradeRank, parseGrade } from './grade';
 import type { Lang } from './i18n';
+import { restoreBackup, writeBackup, type Backup } from './backup';
 import { deleteAllImages, deleteImage } from './images';
 
 export type Session = { day: string; count: number };
@@ -35,6 +37,10 @@ type Store = {
   /** Deletes a removed route for real, with its attempts and photo. */
   purge(id: number): Promise<void>;
   clearAll(): Promise<void>;
+  /** Writes everything to a backup file, ready to share. */
+  exportBackup(): Promise<File>;
+  /** Replaces everything with a backup that readBackup has already checked. */
+  importBackup(backup: Backup): Promise<void>;
   /** Adds the demo routes in the given language and returns how many. */
   addExamples(lang: Lang): Promise<number>;
 };
@@ -149,6 +155,11 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
         await db.runAsync('DELETE FROM routes');
         await db.runAsync('DELETE FROM attempts');
         deleteAllImages();
+        await reload();
+      },
+      exportBackup: () => writeBackup(db),
+      async importBackup(backup) {
+        await restoreBackup(db, backup);
         await reload();
       },
       async addExamples(lang) {

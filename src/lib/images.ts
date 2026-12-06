@@ -31,6 +31,26 @@ export function deleteImage(name: string | null | undefined) {
   }
 }
 
+/** A stored photo's bytes as base64, for a backup, or null if the file is missing. */
+export async function readImageBase64(name: string): Promise<string | null> {
+  try {
+    const f = new File(dir(), name);
+    return f.exists ? await f.base64() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Writes a photo from a backup back into the image folder under its old name. */
+export function writeImageBase64(name: string, data: string) {
+  const target = dir();
+  target.create({ intermediates: true, idempotent: true });
+  const f = new File(target, name);
+  if (f.exists) f.delete();
+  f.create();
+  f.write(data, { encoding: 'base64' });
+}
+
 export function deleteAllImages() {
   try {
     const d = dir();

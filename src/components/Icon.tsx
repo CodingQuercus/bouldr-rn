@@ -3,7 +3,8 @@ import { useTheme } from '@/lib/theme';
 
 export type IconName =
   | 'projects' | 'log' | 'settings' | 'plus' | 'back' | 'close'
-  | 'edit' | 'trash' | 'camera' | 'image' | 'check' | 'undo' | 'minus' | 'archive' | 'chevron';
+  | 'edit' | 'trash' | 'camera' | 'image' | 'check' | 'undo' | 'minus' | 'archive' | 'chevron'
+  | 'export' | 'import';
 
 /** A small set of line icons drawn for the app, square-capped like the logo's strokes. */
 export function Icon({ name, size = 24, tint, weight = 2.2 }: { name: IconName; size?: number; tint?: string; weight?: number }) {
@@ -52,6 +53,8 @@ export function Icon({ name, size = 24, tint, weight = 2.2 }: { name: IconName; 
         </>
       )}
       {name === 'chevron' && <Polyline points="9,5 16,12 9,19" {...p} />}
+      {name === 'export' && <Path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6.5h14V13" {...p} />}
+      {name === 'import' && <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 13v6.5h14V13" {...p} />}
       {name === 'undo' && <Path d="M9 7L5 11l4 4M5 11h9a5 5 0 010 10h-2" {...p} />}
     </Svg>
   );

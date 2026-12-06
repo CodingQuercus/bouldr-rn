@@ -1,17 +1,27 @@
+import * as DocumentPicker from 'expo-document-picker';
+import * as Sharing from 'expo-sharing';
+import Storage from 'expo-sqlite/kv-store';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Logo } from '@/components/Logo';
 import { ScreenTitle } from '@/components/Screen';
-import { tick } from '@/lib/haptics';
+import { BackupError, readBackup, summary } from '@/lib/backup';
+import { formatDay, today } from '@/lib/dates';
+import { success, tick } from '@/lib/haptics';
 import { languageNames, useI18n, type LangPref } from '@/lib/i18n';
 import { useRoutes } from '@/lib/store';
 import { makeStyles, useTheme, type ThemePref } from '@/lib/theme';
 import { font } from '@/theme';
 
+const LAST_EXPORT_KEY = 'bouldr.lastExport';
+
 export default function SettingsScreen() {
   const styles = useStyles();
-  const { routes, projects, sends, archived, clearAll, addExamples } = useRoutes();
+  const { routes, projects, sends, archived, clearAll, addExamples, exportBackup, importBackup } = useRoutes();
+  const [lastExport, setLastExport] = useState(() => Storage.getItemSync(LAST_EXPORT_KEY));
+  const [busy, setBusy] = useState(false);
   const { t, lang, pref, systemLang, setPref } = useI18n();
   const theme = useTheme();
   const photos = routes.filter((r) => r.image).length;
@@ -21,6 +31,51 @@ export default function SettingsScreen() {
       { text: t.common.cancel, style: 'cancel' },
       { text: t.settings.deleteAllConfirm, style: 'destructive', onPress: () => clearAll() },
     ]);
+
+  const doExport = async () => {
+    setBusy(true);
+    try {
+      const file = await exportBackup();
+      await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: t.settings.exportBackup });
+      // The share sheet doesn't say whether the file was saved, so this is when it was last offered.
+      Storage.setItemSync(LAST_EXPORT_KEY, today());
+      setLastExport(today());
+    } catch {
+      Alert.alert(t.settings.exportFailed, t.settings.exportFailedBody);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const doImport = async () => {
+    const picked = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true });
+    if (picked.canceled) return;
+    setBusy(true);
+    try {
+      const backup = await readBackup(picked.assets[0].uri);
+      const info = summary(backup);
+      Alert.alert(t.settings.importTitle, t.settings.importBody(info.routes, info.photos, formatDay(info.exportedOn, lang)), [
+        { text: t.common.cancel, style: 'cancel', onPress: () => setBusy(false) },
+        {
+          text: t.settings.importConfirm,
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await importBackup(backup);
+              success();
+              Alert.alert(t.settings.imported, t.settings.importedBody(info.routes));
+            } finally {
+              setBusy(false);
+            }
+          },
+        },
+      ]);
+    } catch (e) {
+      setBusy(false);
+      if (e instanceof BackupError && e.reason === 'tooNew') Alert.alert(t.settings.tooNew, t.settings.tooNewBody);
+      else Alert.alert(t.settings.notBackup, t.settings.notBackupBody);
+    }
+  };
 
   const languages: { value: LangPref; label: string }[] = [
     { value: 'system', label: t.settings.system },
@@ -62,6 +117,16 @@ export default function SettingsScreen() {
           <Row label={t.settings.photos} value={t.settings.count(photos)} last />
         </View>
         <Text style={styles.hint}>{t.settings.localOnly}</Text>
+
+        <Text style={styles.section}>{t.settings.backup}</Text>
+        <View style={styles.card}>
+          <Row label={t.settings.lastExport} value={lastExport ? formatDay(lastExport, lang) : t.settings.never} last />
+        </View>
+        <Text style={styles.hint}>{t.settings.backupHint}</Text>
+        <View style={[styles.actions, { marginTop: 14 }]}>
+          <Button label={t.settings.exportBackup} variant="ink" icon="export" onPress={doExport} disabled={busy || routes.length === 0} />
+          <Button label={t.settings.importBackup} variant="plain" icon="import" onPress={doImport} disabled={busy} />
+        </View>
 
         <Text style={styles.section}>{t.settings.demo}</Text>
         <View style={styles.actions}>
