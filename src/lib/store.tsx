@@ -11,13 +11,18 @@ export type Session = { day: string; count: number };
 type Store = {
   ready: boolean;
   routes: Route[];
+  /** Open projects. Archived ones are left out. */
   projects: Route[];
   sends: Route[];
+  /** Projects the gym took down before they were sent, latest first. */
+  archived: Route[];
   get(id: number): Route | undefined;
   add(input: RouteInput, sent?: boolean): Promise<number>;
   update(id: number, input: RouteInput): Promise<void>;
   /** Marking a route as sent counts the send as an attempt if none was logged today. */
   setSent(id: number, sent: boolean): Promise<void>;
+  /** Archives a project that can't be sent any more, or brings it back. */
+  setArchived(id: number, archived: boolean): Promise<void>;
   /** Sessions with attempts for a route, oldest first. */
   sessions(id: number): Session[];
   attemptTotal(id: number): number;
@@ -54,11 +59,14 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => {
     const projects = routes
-      .filter((r) => !r.sentAt)
+      .filter((r) => !r.sentAt && !r.archivedAt)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
     const sends = routes
       .filter((r) => !!r.sentAt)
       .sort((a, b) => b.sentAt!.localeCompare(a.sentAt!) || b.id - a.id);
+    const archived = routes
+      .filter((r) => !r.sentAt && !!r.archivedAt)
+      .sort((a, b) => b.archivedAt!.localeCompare(a.archivedAt!) || b.id - a.id);
 
     const byRoute = new Map<number, Session[]>();
     for (const a of attempts) {
@@ -79,6 +87,7 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       routes,
       projects,
       sends,
+      archived,
       get: (id) => routes.find((r) => r.id === id),
       async add(input, sent = false) {
         const day = today();
@@ -101,7 +110,11 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       async setSent(id, sent) {
         const day = today();
         if (sent && !sessions(id).some((s) => s.day === day)) await bump(id, day);
-        await db.runAsync('UPDATE routes SET sentAt = ? WHERE id = ?', sent ? day : null, id);
+        await db.runAsync('UPDATE routes SET sentAt = ?, archivedAt = NULL WHERE id = ?', sent ? day : null, id);
+        await reload();
+      },
+      async setArchived(id, archived) {
+        await db.runAsync('UPDATE routes SET archivedAt = ? WHERE id = ? AND sentAt IS NULL', archived ? today() : null, id);
         await reload();
       },
       sessions,
@@ -132,8 +145,10 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
         for (const ex of examples) {
           const [name, notes] = ex[lang];
           const res = await db.runAsync(
-            'INSERT INTO routes (grade, name, notes, image, createdAt, sentAt) VALUES (?, ?, ?, NULL, ?, ?)',
-            ex.grade, name, notes, daysAgo(ex.added), ex.sent == null ? null : daysAgo(ex.sent),
+            'INSERT INTO routes (grade, name, notes, image, createdAt, sentAt, archivedAt) VALUES (?, ?, ?, NULL, ?, ?, ?)',
+            ex.grade, name, notes, daysAgo(ex.added),
+            ex.sent == null ? null : daysAgo(ex.sent),
+            ex.archived == null ? null : daysAgo(ex.archived),
           );
           for (const [ago, count] of ex.tries) {
             await db.runAsync('INSERT INTO attempts (routeId, day, count) VALUES (?, ?, ?)', res.lastInsertRowId, daysAgo(ago), count);
@@ -169,10 +184,11 @@ export function routeNoteBody(r: Pick<Route, 'name' | 'notes'>): string {
 
 export type PyramidRow = { number: number; sent: number; projects: number };
 
-/** One row per grade number that has any route, hardest first. */
+/** One row per grade number that has any route, hardest first. Archived projects are left out. */
 export function pyramid(routes: Route[]): PyramidRow[] {
   const rows = new Map<number, PyramidRow>();
   for (const r of routes) {
+    if (r.archivedAt && !r.sentAt) continue;
     const n = parseGrade(r.grade).number;
     if (n == null) continue;
     const row = rows.get(n) ?? { number: n, sent: 0, projects: 0 };
@@ -193,6 +209,8 @@ const examples: {
   grade: string;
   added: number;
   sent: number | null;
+  /** Days ago the gym took it down, for an archived project. */
+  archived?: number;
   tries: [number, number][];
   en: [string, string];
   sv: [string, string];
@@ -239,5 +257,10 @@ const examples: {
     grade: '6A', added: 25, sent: 2, tries: [[25, 4], [11, 5], [2, 2]],
     en: ['The Traverse', 'Pumpy. Shake out halfway.'],
     sv: ['Traversen', 'Pumpig. Skaka ut på mitten.'],
+  },
+  {
+    grade: '6C', added: 45, sent: null, archived: 20, tries: [[45, 3], [38, 5], [31, 4], [24, 6]],
+    en: ['Blue overhang', 'Never found the right foot for the crux.'],
+    sv: ['Blå överhänget', 'Hittade aldrig rätt fot till cruxet.'],
   },
 ];

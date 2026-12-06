@@ -29,6 +29,9 @@ a chalk-grey background.
   The route screen has a counter for today and a bar per session, drawn
   like the holds. Sending counts as an attempt, so a first-try send shows
   up as a **Flash**.
+- **Archive.** When the gym takes down a route you never sent, you can
+  archive it. It leaves the projects list but keeps its attempts, and you
+  can move it back. Sends are never archived: they stay in the log.
 - **Sticker buttons.** The main actions are lime with an ink outline and a
   hard offset shadow, like the wordmark.
 - **Type.** Jaro for headings, Inter for everything else. Grade labels use

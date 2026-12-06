@@ -7,17 +7,20 @@ import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
 import { GradeHold } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
-import { daysSince, formatDay } from '@/lib/dates';
-import { success } from '@/lib/haptics';
+import { daysBetween, daysSince, formatDay } from '@/lib/dates';
+import { success, tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { imageUri } from '@/lib/images';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
 import { color, font } from '@/theme';
 
-/** One route. The thing you do here is mark it as topped; edit and delete sit in the top bar. */
+/**
+ * One route. The thing you do here is mark it as sent; edit and delete sit in the top bar.
+ * A project the gym took down can be archived, which tidies it out of the projects list.
+ */
 export default function RouteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, setSent, remove, sessions, logAttempt } = useRoutes();
+  const { get, setSent, setArchived, remove, sessions, logAttempt } = useRoutes();
   const route = get(Number(id));
   const bounce = useRef(new Animated.Value(1)).current;
   const { t, lang } = useI18n();
@@ -27,7 +30,9 @@ export default function RouteDetailScreen() {
   const title = routeTitle(route);
   const body = routeNoteBody(route);
   const uri = imageUri(route.image);
-  const days = daysSince(route.createdAt);
+  const archived = !route.sentAt && !!route.archivedAt;
+  // An archived project stops counting days on the day it was taken down.
+  const days = archived ? daysBetween(route.createdAt, route.archivedAt!) : daysSince(route.createdAt);
 
   const top = async () => {
     await setSent(route.id, true);
@@ -83,7 +88,12 @@ export default function RouteDetailScreen() {
           <Text style={[styles.title, !title && { color: color.muted }]}>{title || t.common.untitled}</Text>
           <View style={styles.chips}>
             {route.sentAt ? (
-              <Chip text={t.route.sent(formatDay(route.sentAt, lang))} strong />
+              <Chip text={t.route.sent(formatDay(route.sentAt, lang))} icon="check" strong />
+            ) : archived ? (
+              <>
+                <Chip text={t.route.archived(formatDay(route.archivedAt!, lang))} icon="archive" />
+                <Chip text={t.route.projectFor(days)} />
+              </>
             ) : (
               <Chip text={days === 0 ? t.route.projectToday : t.route.projectFor(days)} />
             )}
@@ -93,6 +103,7 @@ export default function RouteDetailScreen() {
             grade={route.grade}
             sessions={sessions(route.id)}
             sent={!!route.sentAt}
+            active={!route.sentAt && !archived}
             onAdd={() => logAttempt(route.id, 1)}
             onRemove={() => logAttempt(route.id, -1)}
           />
@@ -108,8 +119,24 @@ export default function RouteDetailScreen() {
       <View style={styles.bottom}>
         {route.sentAt ? (
           <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={() => setSent(route.id, false)} />
+        ) : archived ? (
+          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={() => setArchived(route.id, false)} />
         ) : (
-          <Button label={t.route.markSent} icon="check" onPress={top} />
+          <>
+            <Button label={t.route.markSent} icon="check" onPress={top} />
+            <Pressable
+              onPress={() => {
+                tick();
+                setArchived(route.id, true);
+              }}
+              accessibilityRole="button"
+              hitSlop={4}
+              style={({ pressed }) => [styles.archive, pressed && { opacity: 0.5 }]}
+            >
+              <Icon name="archive" size={16} tint={color.inkSoft} />
+              <Text style={styles.archiveText}>{t.route.archive}</Text>
+            </Pressable>
+          </>
         )}
       </View>
     </SafeAreaView>
@@ -130,10 +157,10 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
   );
 }
 
-function Chip({ text, strong }: { text: string; strong?: boolean }) {
+function Chip({ text, icon, strong }: { text: string; icon?: IconName; strong?: boolean }) {
   return (
     <View style={[styles.chip, strong && styles.chipStrong]}>
-      {strong && <Icon name="check" size={14} tint={color.lime} weight={3} />}
+      {icon && <Icon name={icon} size={14} tint={strong ? color.lime : color.inkSoft} weight={strong ? 3 : 2.4} />}
       <Text style={[styles.chipText, strong && styles.chipTextStrong]}>{text}</Text>
     </View>
   );
@@ -193,5 +220,7 @@ const styles = StyleSheet.create({
   notes: { backgroundColor: color.card, borderRadius: 18, padding: 16, marginTop: 20 },
   notesLabel: { fontFamily: font.semibold, fontSize: 14, color: color.muted, marginBottom: 6 },
   notesText: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: color.ink },
+  archive: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, marginTop: 4 },
+  archiveText: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
   bottom: { paddingHorizontal: 20, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line },
 });

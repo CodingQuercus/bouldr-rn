@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { GradeHold } from '@/components/Hold';
+import { Icon } from '@/components/Icon';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { daysSince, formatDay } from '@/lib/dates';
@@ -15,7 +16,7 @@ type Sort = 'newest' | 'hardest';
 
 /** Start screen: the problems you're working on. */
 export default function ProjectsScreen() {
-  const { projects, ready, attemptTotal } = useRoutes();
+  const { projects, archived, ready, attemptTotal } = useRoutes();
   const [sort, setSort] = useState<Sort>('newest');
   const { t, lang } = useI18n();
 
@@ -70,6 +71,20 @@ export default function ProjectsScreen() {
             body={t.projects.emptyBody}
             action={<Button label={t.projects.newRoute} icon="plus" onPress={() => router.push('/new')} />}
           />
+        }
+        ListFooterComponent={
+          archived.length > 0 ? (
+            <Pressable
+              onPress={() => router.push('/archived')}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.archived, pressed && { opacity: 0.6 }]}
+            >
+              <Icon name="archive" size={18} tint={color.inkSoft} />
+              <Text style={styles.archivedText}>{t.projects.archived}</Text>
+              <Text style={styles.archivedCount}>{archived.length}</Text>
+              <Icon name="chevron" size={16} tint={color.muted} />
+            </Pressable>
+          ) : undefined
         }
         renderItem={({ item }) => (
           <RouteCard route={item} meta={[t.projects.since(formatDay(item.createdAt, lang)), attemptTotal(item.id) > 0 && t.attempts.count(attemptTotal(item.id))]
@@ -131,5 +146,19 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: color.ink, borderColor: color.ink },
   chipText: { fontFamily: font.medium, fontSize: 14, color: color.inkSoft },
   chipTextActive: { color: '#FFFFFF' },
+  archived: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: 16,
+    marginTop: 24,
+    paddingHorizontal: 16,
+    height: 52,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: color.line,
+  },
+  archivedText: { flex: 1, fontFamily: font.medium, fontSize: 15, color: color.inkSoft },
+  archivedCount: { fontFamily: font.medium, fontSize: 15, color: color.muted },
   fab: { position: 'absolute', right: 16, bottom: 16 },
 });

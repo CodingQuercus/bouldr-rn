@@ -40,13 +40,17 @@ export function formatMonth(day: string, lang: Lang): string {
   return `${name[0].toUpperCase()}${name.slice(1)} ${y}`;
 }
 
+/** Whole days from one YYYY-MM-DD to a later one. */
+export function daysBetween(from: string, to: string): number {
+  const a = parts(from);
+  const b = parts(to);
+  const ms = new Date(b.y, b.m - 1, b.d).getTime() - new Date(a.y, a.m - 1, a.d).getTime();
+  return Math.max(0, Math.round(ms / 86_400_000));
+}
+
 /** Days between a YYYY-MM-DD and today. */
 export function daysSince(day: string): number {
-  const { y, m, d } = parts(day);
-  const then = new Date(y, m - 1, d).getTime();
-  const t = parts(today());
-  const now = new Date(t.y, t.m - 1, t.d).getTime();
-  return Math.max(0, Math.round((now - then) / 86_400_000));
+  return daysBetween(day, today());
 }
 
 /** A YYYY-MM-DD a number of days back from today. */

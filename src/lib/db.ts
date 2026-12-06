@@ -11,6 +11,8 @@ export type Route = {
   createdAt: string;
   /** YYYY-MM-DD it was topped, or null while it's still a project. */
   sentAt: string | null;
+  /** YYYY-MM-DD the gym took it down before it was sent, or null. Only projects get archived. */
+  archivedAt: string | null;
 };
 
 export type RouteInput = Pick<Route, 'grade' | 'name' | 'notes' | 'image'>;
@@ -18,7 +20,7 @@ export type RouteInput = Pick<Route, 'grade' | 'name' | 'notes' | 'image'>;
 /** Attempts on one route during one session. A session is a day at the gym. */
 export type AttemptRow = { routeId: number; day: string; count: number };
 
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 export async function migrate(db: SQLiteDatabase) {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -51,6 +53,11 @@ export async function migrate(db: SQLiteDatabase) {
       );
     `);
     version = 2;
+  }
+
+  if (version === 2) {
+    await db.execAsync('ALTER TABLE routes ADD COLUMN archivedAt TEXT');
+    version = 3;
   }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);

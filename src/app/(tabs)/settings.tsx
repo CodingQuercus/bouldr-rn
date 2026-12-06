@@ -9,7 +9,7 @@ import { useRoutes } from '@/lib/store';
 import { color, font } from '@/theme';
 
 export default function SettingsScreen() {
-  const { routes, projects, sends, clearAll, addExamples } = useRoutes();
+  const { routes, projects, sends, archived, clearAll, addExamples } = useRoutes();
   const { t, lang, pref, systemLang, setPref } = useI18n();
   const photos = routes.filter((r) => r.image).length;
 
@@ -63,6 +63,7 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <Row label={t.settings.projects} value={t.settings.count(projects.length)} />
           <Row label={t.settings.sends} value={t.settings.count(sends.length)} />
+          {archived.length > 0 && <Row label={t.settings.archived} value={t.settings.count(archived.length)} />}
           <Row label={t.settings.photos} value={t.settings.count(photos)} last />
         </View>
         <Text style={styles.hint}>{t.settings.localOnly}</Text>

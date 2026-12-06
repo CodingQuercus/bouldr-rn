@@ -15,6 +15,8 @@ type Props = {
   grade: string;
   sessions: Session[];
   sent: boolean;
+  /** Still a project you're working on: shows the counter for today. */
+  active: boolean;
   onAdd: () => void;
   onRemove: () => void;
 };
@@ -23,7 +25,7 @@ type Props = {
  * Attempts on a route: a counter for today's session while it's a project,
  * and one bar per session in the grade's colours.
  */
-export function Attempts({ grade, sessions, sent, onAdd, onRemove }: Props) {
+export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Props) {
   const { t, lang } = useI18n();
   const colors = holdColorsFor(parseGrade(grade).number);
   const total = sessions.reduce((sum, s) => sum + s.count, 0);
@@ -41,7 +43,7 @@ export function Attempts({ grade, sessions, sent, onAdd, onRemove }: Props) {
     previous.current = total;
   }, [total, bump]);
 
-  if (sent && total === 0) return null;
+  if (!active && total === 0) return null;
 
   const shown = sessions.slice(-MAX_BARS);
   const peak = Math.max(...shown.map((s) => s.count), 1);
@@ -91,7 +93,7 @@ export function Attempts({ grade, sessions, sent, onAdd, onRemove }: Props) {
         </View>
       )}
 
-      {!sent && (
+      {active && (
         <View style={styles.todayRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.todayTitle}>{t.attempts.today}</Text>

@@ -37,6 +37,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.chalk } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="route/[id]" />
+          <Stack.Screen name="archived" />
           <Stack.Screen name="new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="edit/[id]" options={{ presentation: 'modal' }} />
         </Stack>
