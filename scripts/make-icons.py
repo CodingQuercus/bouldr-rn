@@ -21,8 +21,11 @@ ASSETS = os.path.join(ROOT, 'assets')
 W, H = logo_art.WIDTH, logo_art.HEIGHT
 P = logo_art.PARTS
 
+# Keep in step with the palettes in src/theme.ts.
 INK = '#282828'
 CHALK = '#F3F3F3'
+NIGHT = '#121212'
+NIGHT_INK = '#F1F1EE'
 
 
 def recolor(xml, pairs):
@@ -98,8 +101,10 @@ def main():
     render('favicon.png', framed(mark(), MARK_BOUNDS, 0.9, CHALK), size=48)
     # Splash: the climber alone, where he stands in the logo, on a canvas the logo's
     # shape at 2x. app.json shows it as wide as the intro's logo, so he doesn't move.
-    render('splash.png',
-           f'<svg xmlns="http://www.w3.org/2000/svg" width="{W * 2}" height="{H * 2}" viewBox="0 0 {W} {H}" fill="none">{P["climber"]["xml"]}</svg>')
+    splash = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W * 2}" height="{H * 2}" viewBox="0 0 {W} {H}" fill="none">{P["climber"]["xml"]}</svg>'
+    render('splash.png', splash)
+    # Dark mode: a light climber on the dark background, as the intro draws him there.
+    render('splash-dark.png', recolor(splash, [(INK, NIGHT_INK)]))
 
 
 if __name__ == '__main__':

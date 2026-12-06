@@ -6,7 +6,7 @@
     "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "se.akeflatholm.bouldr",
@@ -48,7 +48,11 @@
         {
           "image": "./assets/splash.png",
           "imageWidth": 240,
-          "backgroundColor": "#F3F3F3"
+          "backgroundColor": "#F3F3F3",
+          "dark": {
+            "image": "./assets/splash-dark.png",
+            "backgroundColor": "#121212"
+          }
         }
       ],
       "expo-image",
