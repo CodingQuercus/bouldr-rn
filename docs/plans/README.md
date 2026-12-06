@@ -12,6 +12,7 @@ what "done" means. Update the status here as work moves.
 | 5 | [V-scale grades](05-v-scale.md) | Medium | Done |
 | 6 | [Grade progress](06-grade-progress.md) | Small–medium | Done |
 | 7 | [Accessibility: VoiceOver and large text](07-accessibility.md) | Medium | Done on iOS |
+| 8 | [The send moment](08-send-moment.md) | Small | Done |
 
 ## Order
 
@@ -31,6 +32,7 @@ in the other features is only built once. The rest can go in any order.
 - V-scale grades
 - Grade progress
 - VoiceOver labels and large text (iOS)
+- The send moment
 
 ## Considered and dropped
 

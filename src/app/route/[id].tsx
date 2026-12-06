@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
 import { GradeHold } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
+import { SendMoment } from '@/components/SendMoment';
 import { daysBetween, daysSince, formatDay } from '@/lib/dates';
 import { success, tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
@@ -25,7 +26,7 @@ export default function RouteDetailScreen() {
   const { c } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, setSent, setArchived, remove, restore, purge, sessions, logAttempt } = useRoutes();
+  const { get, setSent, setArchived, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
   const undo = useUndo();
   const { show } = useGradeScale();
   // After a delete the route is gone from the store while this screen is still sliding away:
@@ -35,6 +36,7 @@ export default function RouteDetailScreen() {
   if (found) last.current = found;
   const route = found ?? last.current;
   const bounce = useRef(new Animated.Value(1)).current;
+  const [moment, setMoment] = useState(false);
   const { t, lang } = useI18n();
 
   if (!route) return <SafeAreaView style={styles.screen} />;
@@ -46,9 +48,16 @@ export default function RouteDetailScreen() {
   // An archived project stops counting days on the day it was taken down.
   const days = archived ? daysBetween(route.createdAt, route.archivedAt!) : daysSince(route.createdAt);
 
+  const sentAfter = route.sentAt ? daysBetween(route.createdAt, route.sentAt) : 0;
+
+  // Sending gets its moment; as that fades, the hold here bounces as if it landed.
   const top = async () => {
     await setSent(route.id, true);
     success();
+    setMoment(true);
+  };
+  const landed = () => {
+    setMoment(false);
     bounce.setValue(0.6);
     Animated.spring(bounce, { toValue: 1, friction: 3, tension: 140, useNativeDriver: true }).start();
   };
@@ -103,7 +112,10 @@ export default function RouteDetailScreen() {
             </Animated.View>
             <Pressable style={styles.addPhoto} onPress={() => router.push(`/edit/${route.id}`)} accessibilityRole="button">
               <Icon name="camera" size={16} />
-              <Text style={styles.addPhotoText}>{t.route.addPhoto}</Text>
+              {/* It sits on the hold's panel, which has a fixed height: grows like a button, no more. */}
+              <Text style={styles.addPhotoText} maxFontSizeMultiplier={1.5}>
+                {t.route.addPhoto}
+              </Text>
             </Pressable>
           </View>
         )}
@@ -129,6 +141,7 @@ export default function RouteDetailScreen() {
             grade={route.grade}
             sessions={sessions(route.id)}
             sent={!!route.sentAt}
+            sentAfter={sentAfter}
             active={!route.sentAt && !archived}
             onAdd={() => logAttempt(route.id, 1)}
             onRemove={() => logAttempt(route.id, -1)}
@@ -167,6 +180,7 @@ export default function RouteDetailScreen() {
           </>
         )}
       </View>
+      {moment && <SendMoment grade={route.grade} attempts={attemptTotal(route.id)} days={sentAfter} onDone={landed} />}
     </SafeAreaView>
   );
 }

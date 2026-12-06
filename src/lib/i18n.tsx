@@ -6,6 +6,10 @@ export type Lang = 'en' | 'sv';
 /** What the user picked in Settings. "system" follows the phone. */
 export type LangPref = 'system' | Lang;
 
+/** How long a route was a project before it was sent, as it ends a sentence. */
+const afterEn = (days: number) => (days === 0 ? 'the same day' : days === 1 ? 'after 1 day' : `after ${days} days`);
+const afterSv = (days: number) => (days === 0 ? 'samma dag' : days === 1 ? 'efter 1 dag' : `efter ${days} dagar`);
+
 const en = {
   tabs: { projects: 'Projects', log: 'Log', settings: 'Settings' },
   common: {
@@ -99,7 +103,14 @@ const en = {
     perSession: 'Per session',
     flash: 'Flash',
     flashHint: 'Sent on the first try.',
-    sentOn: (n: number) => `Sent on attempt ${n}.`,
+    sentOn: (n: number, days: number) => `Sent on attempt ${n}, ${afterEn(days)}.`,
+  },
+  /** The moment right after Mark as sent. */
+  sendMoment: {
+    sent: 'Sent!',
+    flash: 'Flash!',
+    story: (n: number, days: number) => `On attempt ${n}, ${afterEn(days)}`,
+    firstTry: 'First try',
   },
   form: {
     newTitle: 'New route',
@@ -274,7 +285,13 @@ const sv: Strings = {
     perSession: 'Per pass',
     flash: 'Flash',
     flashHint: 'Toppad på första försöket.',
-    sentOn: (n) => `Toppad på försök ${n}.`,
+    sentOn: (n, days) => `Toppad på försök ${n}, ${afterSv(days)}.`,
+  },
+  sendMoment: {
+    sent: 'Toppad!',
+    flash: 'Flash!',
+    story: (n, days) => `På försök ${n}, ${afterSv(days)}`,
+    firstTry: 'Första försöket',
   },
   form: {
     newTitle: 'Ny rutt',

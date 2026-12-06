@@ -16,6 +16,8 @@ type Props = {
   grade: string;
   sessions: Session[];
   sent: boolean;
+  /** Days from added to sent, for the line under the total. */
+  sentAfter?: number;
   /** Still a project you're working on: shows the counter for today. */
   active: boolean;
   onAdd: () => void;
@@ -26,7 +28,7 @@ type Props = {
  * Attempts on a route: a counter for today's session while it's a project,
  * and one bar per session in the grade's colours.
  */
-export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Props) {
+export function Attempts({ grade, sessions, sent, sentAfter = 0, active, onAdd, onRemove }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   const { t, lang } = useI18n();
@@ -84,10 +86,12 @@ export function Attempts({ grade, sessions, sent, active, onAdd, onRemove }: Pro
         <View style={styles.sentRow}>
           {flash && (
             <View style={styles.flash}>
-              <Text style={styles.flashText}>{t.attempts.flash}</Text>
+              <Text style={styles.flashText} maxFontSizeMultiplier={1.5}>
+                {t.attempts.flash}
+              </Text>
             </View>
           )}
-          <Text style={styles.sentText}>{flash ? t.attempts.flashHint : t.attempts.sentOn(total)}</Text>
+          <Text style={styles.sentText} maxFontSizeMultiplier={1.8}>{flash ? t.attempts.flashHint : t.attempts.sentOn(total, sentAfter)}</Text>
         </View>
       )}
 
@@ -220,10 +224,10 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sentRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  sentRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 },
   flash: { backgroundColor: c.lime, borderWidth: 2, borderColor: c.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   flashText: { fontFamily: font.display, fontSize: 16, color: c.ink },
-  sentText: { fontFamily: font.medium, fontSize: 14, color: c.textSoft },
+  sentText: { fontFamily: font.medium, fontSize: 14, color: c.textSoft, flexShrink: 1 },
   empty: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: c.textSoft, marginTop: 10 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginTop: 16 },
   column: { width: 36, alignItems: 'center' },
