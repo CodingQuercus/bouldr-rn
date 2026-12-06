@@ -151,7 +151,7 @@ function StepButton({ icon, label, onPress, disabled, fill }: {
     >
       {({ pressed }) => (
         <View>
-          <View style={styles.stepShadow} />
+          <View style={[styles.stepShadow, fill ? { backgroundColor: c.stickerShadow } : null]} />
           <View style={[styles.step, fill ? { backgroundColor: fill, borderColor: c.ink } : null, pressed && { transform: [{ translateX: 3 }, { translateY: 3 }] }]}>
             <Icon name={icon} size={20} weight={3} tint={fill ? c.ink : c.text} />
           </View>
@@ -181,13 +181,13 @@ const useStyles = makeStyles((c) => ({
   // Inter, not Jaro: Jaro's zero reads as a solid block.
   todayCount: { fontFamily: font.grade, fontSize: 24, color: c.text, minWidth: 32, textAlign: 'center' },
   stepWrap: { paddingRight: 3, paddingBottom: 3 },
-  stepShadow: { position: 'absolute', left: 3, top: 3, right: -3, bottom: -3, borderRadius: 23, backgroundColor: c.stickerShadow },
+  stepShadow: { position: 'absolute', left: 3, top: 3, right: -3, bottom: -3, borderRadius: 23, backgroundColor: c.raisedShadow },
   step: {
     width: 46,
     height: 46,
     borderRadius: 23,
     borderWidth: 2.5,
-    borderColor: c.text,
+    borderColor: c.raisedLine,
     backgroundColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',

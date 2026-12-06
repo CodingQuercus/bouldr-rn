@@ -41,6 +41,9 @@ export type Palette = {
   onInverse: string;
   /** The sticker look: lime body, ink outline and a hard offset shadow. */
   stickerShadow: string;
+  /** The same look on a card-coloured button: its outline and shadow. */
+  raisedLine: string;
+  raisedShadow: string;
   lime: string;
   limeDeep: string;
   /** Always dark: outlines on stickers and holds, and text on lime. */
@@ -81,6 +84,8 @@ export const palettes: Record<Scheme, Palette> = {
     inverse: ink,
     onInverse: white,
     stickerShadow: ink,
+    raisedLine: ink,
+    raisedShadow: ink,
     lime,
     limeDeep,
     ink,
@@ -110,7 +115,10 @@ export const palettes: Record<Scheme, Palette> = {
     onSelectedAccent: ink,
     inverse: '#F1F1EE',
     onInverse: ink,
-    stickerShadow: '#F1F1EE',
+    // A deep green under the lime: a light shadow looked like a cut-out, and ink vanishes.
+    stickerShadow: '#3F7A1E',
+    raisedLine: '#5A5A56',
+    raisedShadow: '#000000',
     lime,
     limeDeep,
     ink,

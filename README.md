@@ -40,7 +40,7 @@ a chalk-grey background.
 - **Dark mode.** Follows the phone, or can be set to light or dark in
   Settings. Colours are named by role in `src/theme.ts`, one palette per
   mode, and screens only use those names: there are no colour values
-  anywhere else. In dark mode the sticker shadow turns light, the summary
+  anywhere else. In dark mode the sticker shadow turns deep green, the summary
   cards become raised grey cards, and the logo's climber and wordmark turn
   light.
 - **Type.** Jaro for headings, Inter for everything else. Grade labels use

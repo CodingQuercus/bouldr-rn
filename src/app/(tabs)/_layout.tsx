@@ -47,7 +47,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
                   />
                 </View>
               )}
-              <Icon name={tab.icon} size={22} tint={focused ? c.text : c.muted} weight={focused ? 2.5 : 2} />
+              <Icon name={tab.icon} size={22} tint={focused ? c.ink : c.muted} weight={focused ? 2.5 : 2} />
             </View>
             <Text style={[styles.label, focused && styles.labelActive]}>{label}</Text>
           </Pressable>

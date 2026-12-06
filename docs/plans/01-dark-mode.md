@@ -30,8 +30,9 @@ theme can't change. A dark mode also proves the design system holds up.
 
 ## Open questions
 
-Both settled when it was built: the sticker shadow is a light grey in dark
-mode, which keeps the cut-out look, and the summary cards are a raised grey
+Both settled when it was built: the sticker shadow is a deep green in dark
+mode, like the side of the lime button (a light shadow was tried and looked
+off), and the summary cards are a raised grey
 (`hero`), a step lighter than the other cards. Selected chips, keys and
 segments turn lime with ink text.
 
