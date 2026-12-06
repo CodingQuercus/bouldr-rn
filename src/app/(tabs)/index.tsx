@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
@@ -11,7 +11,7 @@ import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { formatDay } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
-import { byRank, routeTitle, useRoutes } from '@/lib/store';
+import { byRank, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { useUndoBarHeight } from '@/lib/undo';
 import { useGradeScale } from '@/lib/gradeScale';
@@ -53,7 +53,8 @@ export default function ProjectsScreen() {
             <ScreenTitle title={t.projects.title} />
             {projects.length > 0 && hardest && (
               <View style={styles.hero}>
-                <View style={styles.heroText}>
+                {/* Two halves, each centred on its own, so they balance whatever their height. */}
+                <View style={styles.half}>
                   {/* "3 projects" on one row, read as one element. The list below already runs newest to oldest. */}
                   <View style={styles.count} accessible accessibilityLabel={`${projects.length} ${t.projects.count(projects.length)}`}>
                     <Text maxFontSizeMultiplier={1.2} style={styles.heroBig}>
@@ -63,18 +64,18 @@ export default function ProjectsScreen() {
                       {t.projects.count(projects.length)}
                     </Text>
                   </View>
-                  {/* The hold's label lives here, so the hold can sit centred on its own. */}
-                  <Text maxFontSizeMultiplier={1.8} numberOfLines={2} style={styles.heroSub}>
-                    {routeTitle(hardest) ? t.common.hardestIs(routeTitle(hardest)) : t.projects.hardest}
-                  </Text>
                 </View>
+                <View style={styles.split} />
                 <Pressable
-                  style={({ pressed }) => [styles.heroHold, pressed && { opacity: 0.6 }]}
+                  style={({ pressed }) => [styles.half, pressed && { opacity: 0.6 }]}
                   accessibilityRole="button"
                   accessibilityLabel={t.projects.hardestA11y(t.common.grade(show(hardest.grade)))}
                   onPress={() => router.push(`/route/${hardest.id}`)}
                 >
-                  <GradeHold grade={hardest.grade} size={96} tilt={-10} />
+                  <GradeHold grade={hardest.grade} size={88} tilt={-10} />
+                  <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
+                    {t.projects.hardest}
+                  </Text>
                 </Pressable>
               </View>
             )}
@@ -140,16 +141,17 @@ const useStyles = makeStyles((c) => ({
     marginBottom: 18,
     backgroundColor: c.hero,
     borderRadius: 22,
-    padding: 20,
+    paddingVertical: 18,
+    paddingHorizontal: 8,
     flexDirection: 'row',
     minHeight: 132,
   },
-  heroText: { flex: 1, paddingRight: 8, justifyContent: 'center' },
-  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  half: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  split: { width: StyleSheet.hairlineWidth, backgroundColor: c.heroLine },
+  count: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 8 },
   heroBig: { fontFamily: font.display, fontSize: 72, lineHeight: 76, color: c.lime },
   heroLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
-  heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroSub: { fontFamily: font.medium, fontSize: 15, lineHeight: 20, color: c.heroSoft, marginTop: 4 },
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
   archived: {
     flexDirection: 'row',

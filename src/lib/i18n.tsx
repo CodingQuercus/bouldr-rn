@@ -17,8 +17,6 @@ const en = {
     delete: 'Delete',
     untitled: 'Untitled',
     grade: (g: string) => `Grade ${g}`,
-    /** Names the route behind the big hold on the summary cards. */
-    hardestIs: (name: string) => `Hardest: ${name}`,
   },
   projects: {
     title: 'Projects',
@@ -58,7 +56,6 @@ const en = {
     /** Sends compared with the period before. month is true when label is a month. */
     compare: (diff: number, label: string, _month: boolean): string =>
       diff > 0 ? `${diff} more than ${label}` : diff < 0 ? `${-diff} fewer than ${label}` : `Same as ${label}`,
-    flashes: (n: number): string => (n === 1 ? '1 flash' : `${n} flashes`),
     nothingIn: (label: string, _month: boolean): string => `Nothing sent in ${label}.`,
     sent: (day: string) => `Sent ${day}`,
     emptyTitle: 'No sends yet',
@@ -201,7 +198,6 @@ const sv: Strings = {
     delete: 'Radera',
     untitled: 'Utan namn',
     grade: (g) => `Grad ${g}`,
-    hardestIs: (name) => `Svårast: ${name}`,
   },
   projects: {
     title: 'Projekt',
@@ -239,7 +235,6 @@ const sv: Strings = {
       const l = month ? `i ${label}` : label;
       return diff > 0 ? `${diff} fler än ${l}` : diff < 0 ? `${-diff} färre än ${l}` : `Lika många som ${l}`;
     },
-    flashes: (n) => (n === 1 ? '1 flash' : `${n} flashar`),
     nothingIn: (label, month) => (month ? `Inget toppat i ${label}.` : `Inget toppat under ${label}.`),
     sent: (day) => `Toppad ${day}`,
     emptyTitle: 'Inga toppningar än',

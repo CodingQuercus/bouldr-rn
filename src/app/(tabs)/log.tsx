@@ -16,7 +16,7 @@ import { hardest } from '@/lib/grade';
 import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
-import { pyramid, routeTitle, useRoutes } from '@/lib/store';
+import { pyramid, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { font } from '@/theme';
 
@@ -60,8 +60,6 @@ export default function LogScreen() {
 
   const inPeriod = useMemo(() => sends.filter((r) => r.sentAt!.startsWith(key)), [sends, key]);
   const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
-  const bestName = best ? routeTitle(inPeriod.find((r) => r.grade === best)!) : '';
-  const flashes = inPeriod.filter((r) => attemptTotal(r.id) === 1).length;
   // Open projects are only drawn when the period is still going.
   const { scale, show } = useGradeScale();
   const rows = useMemo(() => pyramid(isCurrent ? [...inPeriod, ...projects] : inPeriod, scale), [inPeriod, projects, isCurrent, scale]);
@@ -69,12 +67,8 @@ export default function LogScreen() {
   const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
   const inline = (k: string) => (kind === 'month' ? monthName(`${k}-01`, lang) : k);
 
-  const sub = [
-    canPrev && t.log.compare(inPeriod.length - sends.filter((r) => r.sentAt!.startsWith(shiftKey(kind, key, -1))).length, inline(shiftKey(kind, key, -1)), kind === 'month'),
-    flashes > 0 && t.log.flashes(flashes),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  // Only a month or a year compares itself with the one before; each send shows its own Flash badge.
+  const sub = canPrev ? t.log.compare(inPeriod.length - sends.filter((r) => r.sentAt!.startsWith(shiftKey(kind, key, -1))).length, inline(shiftKey(kind, key, -1)), kind === 'month') : '';
 
   const sections = useMemo(() => {
     const groups: { title: string; data: Route[] }[] = [];
@@ -115,19 +109,20 @@ export default function LogScreen() {
                   <FilterChip label={t.log.month} active={kind === 'month'} onPress={() => pick('month')} />
                 </View>
                 <View style={styles.hero}>
-                  <View style={styles.heroTop}>
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.period}>
-                        {kind !== 'all' && (
-                          <StepButton icon="back" label={t.log.previous} disabled={!canPrev} onPress={() => setKey(shiftKey(kind, key, -1))} />
-                        )}
-                        <Text style={styles.periodText} numberOfLines={2} maxFontSizeMultiplier={1.8}>
-                          {label}
-                        </Text>
-                        {kind !== 'all' && (
-                          <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => setKey(shiftKey(kind, key, 1))} />
-                        )}
-                      </View>
+                  <View style={styles.period}>
+                    {kind !== 'all' && (
+                      <StepButton icon="back" label={t.log.previous} disabled={!canPrev} onPress={() => setKey(shiftKey(kind, key, -1))} />
+                    )}
+                    <Text style={styles.periodText} numberOfLines={2} maxFontSizeMultiplier={1.8}>
+                      {label}
+                    </Text>
+                    {kind !== 'all' && (
+                      <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => setKey(shiftKey(kind, key, 1))} />
+                    )}
+                  </View>
+                  {/* Two halves, each centred on its own, so they balance whatever their height. */}
+                  <View style={styles.halves}>
+                    <View style={styles.half}>
                       {/* "7 sends" on one row, and one element for VoiceOver. */}
                       <View style={styles.count} accessible accessibilityLabel={`${inPeriod.length} ${t.log.sends(inPeriod.length)}`}>
                         <Animated.Text maxFontSizeMultiplier={1.2} style={[styles.big, { transform: [{ scale: bump }] }]}>
@@ -137,11 +132,6 @@ export default function LogScreen() {
                           {t.log.sends(inPeriod.length)}
                         </Text>
                       </View>
-                      {best && (
-                        <Text maxFontSizeMultiplier={1.8} numberOfLines={2} style={styles.hardestLine}>
-                          {bestName ? t.common.hardestIs(bestName) : t.log.hardest}
-                        </Text>
-                      )}
                       {!!sub && (
                         <Text style={styles.sub} maxFontSizeMultiplier={1.8}>
                           {sub}
@@ -149,9 +139,15 @@ export default function LogScreen() {
                       )}
                     </View>
                     {best && (
-                      <View style={styles.heroHold} accessible accessibilityLabel={t.log.hardestA11y(t.common.grade(show(best)))}>
-                        <GradeHold grade={best} size={96} tilt={10} />
-                      </View>
+                      <>
+                        <View style={styles.split} />
+                        <View style={styles.half} accessible accessibilityLabel={t.log.hardestA11y(t.common.grade(show(best)))}>
+                          <GradeHold grade={best} size={88} tilt={10} />
+                          <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
+                            {t.log.hardest}
+                          </Text>
+                        </View>
+                      </>
                     )}
                   </View>
                   {rows.length > 0 && (
@@ -228,16 +224,17 @@ const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginTop: 6 },
   hero: { marginHorizontal: 16, marginTop: 18, backgroundColor: c.hero, borderRadius: 22, padding: 20 },
-  heroTop: { flexDirection: 'row', minHeight: 132 },
-  period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  halves: { flexDirection: 'row', minHeight: 116, marginHorizontal: -12 },
+  half: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  split: { width: StyleSheet.hairlineWidth, backgroundColor: c.heroLine },
   periodText: { fontFamily: font.semibold, fontSize: 14, color: c.heroText, flexShrink: 1 },
   step: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.heroStep, alignItems: 'center', justifyContent: 'center' },
-  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
+  count: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 8 },
   big: { fontFamily: font.display, fontSize: 72, lineHeight: 76, color: c.lime },
   bigLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
-  sub: { fontFamily: font.regular, fontSize: 14, lineHeight: 19, color: c.heroSoft, marginTop: 2 },
-  heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  hardestLine: { fontFamily: font.medium, fontSize: 15, lineHeight: 20, color: c.heroSoft, marginTop: 4 },
+  sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
+  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.heroLine, marginVertical: 16 },
   caption: { fontFamily: font.regular, fontSize: 12, color: c.heroCaption, marginTop: 12 },
   month: { fontFamily: font.display, fontSize: 24, color: c.text, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },
