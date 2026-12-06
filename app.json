@@ -5,17 +5,22 @@
     "scheme": "bouldr",
     "version": "2.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "se.akeflatholm.bouldr"
+      "bundleIdentifier": "se.akeflatholm.bouldr",
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png"
+      }
     },
     "android": {
       "package": "se.akeflatholm.bouldr",
       "adaptiveIcon": {
-        "backgroundColor": "#F3F3F3",
-        "foregroundImage": "./assets/logo.png"
+        "backgroundColor": "#B6F27A",
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-mono.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -41,8 +46,8 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/logo.png",
-          "imageWidth": 220,
+          "image": "./assets/splash.png",
+          "imageWidth": 240,
           "backgroundColor": "#F3F3F3"
         }
       ],

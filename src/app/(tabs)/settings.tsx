@@ -1,7 +1,7 @@
-import { Image } from 'expo-image';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
+import { Logo } from '@/components/Logo';
 import { ScreenTitle } from '@/components/Screen';
 import { tick } from '@/lib/haptics';
 import { languageNames, useI18n, type LangPref } from '@/lib/i18n';
@@ -31,7 +31,7 @@ export default function SettingsScreen() {
         <ScreenTitle title={t.settings.title} />
 
         <View style={styles.about}>
-          <Image source={require('../../../assets/logo.png')} style={styles.logo} contentFit="contain" />
+          <Logo size={190} />
           <Text style={styles.aboutText}>{t.settings.about}</Text>
           <Text style={styles.version}>{t.settings.version('2.0')}</Text>
         </View>
@@ -97,7 +97,6 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.chalk },
   about: { alignItems: 'center', paddingHorizontal: 32, paddingBottom: 8 },
-  logo: { width: 190, height: 190 },
   aboutText: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.inkSoft, textAlign: 'center' },
   version: { fontFamily: font.medium, fontSize: 12, color: color.muted, marginTop: 8 },
   section: { fontFamily: font.display, fontSize: 22, color: color.ink, paddingHorizontal: 20, marginTop: 26, marginBottom: 10 },
