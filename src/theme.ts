@@ -150,6 +150,9 @@ export const holdColors: Record<number, HoldColors> = {
   8: { light: '#3D3D3D', dark: '#1E1E1E', outline: '#E07A45' },
 };
 
+/** The full-screen photo is black in both modes, like any photo viewer. */
+export const photoViewer = { backdrop: '#000000', button: 'rgba(0,0,0,0.55)', icon: '#F1F1EE' };
+
 /** The bolt hole drawn on a hold: its rim and its shine. */
 export const holdBolt = { rim: '#B9B9B9', shine: '#F4F4F4' };
 

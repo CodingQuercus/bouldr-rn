@@ -70,7 +70,15 @@ export default function RouteDetailScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         {uri ? (
           <View style={styles.photoWrap}>
-            <Image source={uri} style={styles.photo} contentFit="cover" transition={200} />
+            <Pressable
+              onPress={() => router.push(`/photo/${route.id}`)}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={t.photo.label(title || t.common.grade(route.grade || '?'))}
+              accessibilityHint={t.photo.open}
+              style={({ pressed }) => pressed && { opacity: 0.85 }}
+            >
+              <Image source={uri} style={styles.photo} contentFit="cover" transition={200} />
+            </Pressable>
             <Animated.View style={[styles.photoHold, { transform: [{ scale: bounce }] }]}>
               <GradeHold grade={route.grade} size={100} tilt={-8} />
             </Animated.View>

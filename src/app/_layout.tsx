@@ -4,7 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Intro } from '@/components/Intro';
 import { migrate } from '@/lib/db';
 import { LanguageProvider } from '@/lib/i18n';
@@ -53,7 +53,7 @@ export default function RootLayout() {
 /** The app's background behind everything, so no white shows between screens. */
 function Root({ children }: { children: ReactNode }) {
   const { c } = useTheme();
-  return <View style={{ flex: 1, backgroundColor: c.bg }}>{children}</View>;
+  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>{children}</GestureHandlerRootView>;
 }
 
 function AppStack() {
@@ -67,6 +67,10 @@ function AppStack() {
         <Stack.Screen name="archived" />
         <Stack.Screen name="new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="edit/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="photo/[id]"
+          options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+        />
       </Stack>
     </>
   );

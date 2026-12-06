@@ -55,6 +55,11 @@ const en = {
     emptyBody: 'When you mark a project as sent it shows up here, grouped by month.',
     toProjects: 'Go to projects',
   },
+  photo: {
+    close: 'Close',
+    label: (name: string) => `Photo of ${name}`,
+    open: 'Opens the photo full screen',
+  },
   route: {
     back: 'Back',
     edit: 'Edit',
@@ -193,6 +198,11 @@ const sv: Strings = {
     emptyTitle: 'Inga toppningar än',
     emptyBody: 'När du markerar ett projekt som toppat hamnar det här, sorterat efter månad.',
     toProjects: 'Till projekten',
+  },
+  photo: {
+    close: 'Stäng',
+    label: (name) => `Bild på ${name}`,
+    open: 'Öppnar bilden i helskärm',
   },
   route: {
     back: 'Tillbaka',
