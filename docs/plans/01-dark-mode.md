@@ -20,7 +20,7 @@ theme can't change. A dark mode also proves the design system holds up.
   `makeStyles(c => StyleSheet.create(...))` helper that is memoised per mode.
   There are 20 hard-coded colours outside the theme today, in 9 files
   (8 of them in `log.tsx`). All of them move into the palette.
-- **Choice in Settings.** Phone / Light / Dark, working like the language
+- **Choice in Settings.** System / Light / Dark, working like the language
   picker: follows the phone by default, saved in kv-store when overridden.
 - **Native bits.** `userInterfaceStyle: "automatic"` in `app.json`, a dark
   background for the native splash, the status bar following the mode, and
