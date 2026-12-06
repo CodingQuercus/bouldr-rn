@@ -16,7 +16,7 @@ import { hardest } from '@/lib/grade';
 import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
-import { pyramid, useRoutes } from '@/lib/store';
+import { pyramid, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { font } from '@/theme';
 
@@ -60,6 +60,7 @@ export default function LogScreen() {
 
   const inPeriod = useMemo(() => sends.filter((r) => r.sentAt!.startsWith(key)), [sends, key]);
   const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
+  const bestName = best ? routeTitle(inPeriod.find((r) => r.grade === best)!) : '';
   const flashes = inPeriod.filter((r) => attemptTotal(r.id) === 1).length;
   // Open projects are only drawn when the period is still going.
   const { scale, show } = useGradeScale();
@@ -136,6 +137,11 @@ export default function LogScreen() {
                           {t.log.sends(inPeriod.length)}
                         </Text>
                       </View>
+                      {best && (
+                        <Text maxFontSizeMultiplier={1.8} numberOfLines={2} style={styles.hardestLine}>
+                          {bestName ? t.common.hardestIs(bestName) : t.log.hardest}
+                        </Text>
+                      )}
                       {!!sub && (
                         <Text style={styles.sub} maxFontSizeMultiplier={1.8}>
                           {sub}
@@ -144,10 +150,7 @@ export default function LogScreen() {
                     </View>
                     {best && (
                       <View style={styles.heroHold} accessible accessibilityLabel={t.log.hardestA11y(t.common.grade(show(best)))}>
-                        <GradeHold grade={best} size={88} tilt={10} />
-                        <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
-                          {t.log.hardest}
-                        </Text>
+                        <GradeHold grade={best} size={96} tilt={10} />
                       </View>
                     )}
                   </View>
@@ -230,11 +233,11 @@ const useStyles = makeStyles((c) => ({
   periodText: { fontFamily: font.semibold, fontSize: 14, color: c.heroText, flexShrink: 1 },
   step: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.heroStep, alignItems: 'center', justifyContent: 'center' },
   count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
-  big: { fontFamily: font.display, fontSize: 56, lineHeight: 58, color: c.lime },
-  bigLabel: { fontFamily: font.semibold, fontSize: 20, color: c.heroText },
-  sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 10 },
+  big: { fontFamily: font.display, fontSize: 72, lineHeight: 76, color: c.lime },
+  bigLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
+  sub: { fontFamily: font.regular, fontSize: 14, lineHeight: 19, color: c.heroSoft, marginTop: 2 },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
+  hardestLine: { fontFamily: font.medium, fontSize: 15, lineHeight: 20, color: c.heroSoft, marginTop: 4 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.heroLine, marginVertical: 16 },
   caption: { fontFamily: font.regular, fontSize: 12, color: c.heroCaption, marginTop: 12 },
   month: { fontFamily: font.display, fontSize: 24, color: c.text, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },

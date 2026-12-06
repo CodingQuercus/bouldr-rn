@@ -11,7 +11,7 @@ import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { formatDay } from '@/lib/dates';
 import { useI18n } from '@/lib/i18n';
-import { byRank, useRoutes } from '@/lib/store';
+import { byRank, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { useUndoBarHeight } from '@/lib/undo';
 import { useGradeScale } from '@/lib/gradeScale';
@@ -63,6 +63,10 @@ export default function ProjectsScreen() {
                       {t.projects.count(projects.length)}
                     </Text>
                   </View>
+                  {/* The hold's label lives here, so the hold can sit centred on its own. */}
+                  <Text maxFontSizeMultiplier={1.8} numberOfLines={2} style={styles.heroSub}>
+                    {routeTitle(hardest) ? t.common.hardestIs(routeTitle(hardest)) : t.projects.hardest}
+                  </Text>
                 </View>
                 <Pressable
                   style={({ pressed }) => [styles.heroHold, pressed && { opacity: 0.6 }]}
@@ -70,10 +74,7 @@ export default function ProjectsScreen() {
                   accessibilityLabel={t.projects.hardestA11y(t.common.grade(show(hardest.grade)))}
                   onPress={() => router.push(`/route/${hardest.id}`)}
                 >
-                  <GradeHold grade={hardest.grade} size={88} tilt={-10} />
-                  <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
-                    {t.projects.hardest}
-                  </Text>
+                  <GradeHold grade={hardest.grade} size={96} tilt={-10} />
                 </Pressable>
               </View>
             )}
@@ -145,11 +146,10 @@ const useStyles = makeStyles((c) => ({
   },
   heroText: { flex: 1, paddingRight: 8, justifyContent: 'center' },
   count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8 },
-  // The count is the card's only line, so it's drawn big enough to weigh as much as the hold.
-  heroBig: { fontFamily: font.display, fontSize: 96, lineHeight: 100, color: c.lime },
+  heroBig: { fontFamily: font.display, fontSize: 72, lineHeight: 76, color: c.lime },
   heroLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
   heroHold: { width: 100, alignItems: 'center', alignSelf: 'center', marginLeft: 8 },
-  heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
+  heroSub: { fontFamily: font.medium, fontSize: 15, lineHeight: 20, color: c.heroSoft, marginTop: 4 },
   sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
   archived: {
     flexDirection: 'row',

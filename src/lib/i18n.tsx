@@ -17,6 +17,8 @@ const en = {
     delete: 'Delete',
     untitled: 'Untitled',
     grade: (g: string) => `Grade ${g}`,
+    /** Names the route behind the big hold on the summary cards. */
+    hardestIs: (name: string) => `Hardest: ${name}`,
   },
   projects: {
     title: 'Projects',
@@ -199,6 +201,7 @@ const sv: Strings = {
     delete: 'Radera',
     untitled: 'Utan namn',
     grade: (g) => `Grad ${g}`,
+    hardestIs: (name) => `Svårast: ${name}`,
   },
   projects: {
     title: 'Projekt',
