@@ -1,5 +1,24 @@
 # Backup: export and import
 
+**Status: done.** The file format, checks and restore are in `src/lib/backup.ts`;
+the Backup section is in Settings. Tried in the iOS simulator: export, save to
+Files, Delete all routes, import gave back exactly the same routes, attempts,
+dates and photo (same bytes). A file that isn't a backup, and one marked as a
+newer version, both give a message and change nothing. Android not tried yet.
+
+How it turned out:
+
+- The file is `bouldr-backup-YYYY-MM-DD.json`. The `.json` ending lets the
+  share sheet and the file picker treat it as JSON.
+- Photos are kept by their file name, and a name with slashes or `..` is
+  refused, since names in the file become file names in the app's folder.
+- The database part of an import runs in one transaction, so a failure part
+  way leaves the old data in place.
+- "Last export" is when the share sheet was last opened. iOS doesn't say
+  whether the file was actually saved.
+- A backup holds all photos as text in memory while it's written and read.
+  Fine for tens of photos; with hundreds it would need the zip route below.
+
 ## Why
 
 Everything lives on the phone only. A lost or replaced phone means the whole
@@ -20,11 +39,10 @@ log is gone. Export and import is what makes the app safe to use for months.
 
 ## Open questions
 
-- **Photos.** Include them, or data only? With photos the file gets bigger.
-  The simplest way is photos as base64 inside the same file; a zip would be
-  smaller but needs a zip library.
-- **Merge.** Replace only (simple and safe), or also merge into the existing
-  data? Merging needs a way to spot duplicates.
+- **Photos.** Include them, or data only? **Included, as base64 in the same
+  file.** A zip would be smaller but needs a zip library.
+- **Merge.** Replace only, or also merge into the existing data? **Replace
+  only** for now. Merging needs a way to spot duplicates.
 
 ## Done when
 

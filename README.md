@@ -38,6 +38,10 @@ a chalk-grey background.
 - **Undo instead of "are you sure?".** Deleting or archiving a route happens
   straight away, with an Undo bar at the bottom for a few seconds. A deleted
   route is only removed for real, photo included, once the bar is gone.
+- **Backup.** Settings can export everything, photos included, to one JSON
+  file and open the share sheet, so it can go to Files, a cloud drive or
+  AirDrop. Importing a backup shows what's in it and asks before replacing
+  what's in the app.
 - **Sticker buttons.** The main actions are lime with an ink outline and a
   hard offset shadow, like the wordmark.
 - **Full-screen photo.** Tap a route's photo to see all of it on black, to
@@ -66,6 +70,7 @@ a chalk-grey background.
   copied into the app's documents folder, and only the file name is stored.
 - react-native-gesture-handler and Reanimated for the full-screen photo:
   pinch, double-tap and drag run on the UI thread.
+- expo-sharing and expo-document-picker for exporting and importing backups.
 - react-native-svg for the holds, icons and climber. The logo comes from
   `assets/bouldr-logo.svg`: `python3 scripts/logo_art.py` splits it into
   parts for the app, and `python3 scripts/make-icons.py` renders the app icons
