@@ -1,0 +1,295 @@
+import { getLocales } from 'expo-localization';
+import Storage from 'expo-sqlite/kv-store';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+
+export type Lang = 'en' | 'sv';
+/** What the user picked in Settings. "system" follows the phone. */
+export type LangPref = 'system' | Lang;
+
+const en = {
+  tabs: { projects: 'Projects', log: 'Log', settings: 'Settings' },
+  common: {
+    cancel: 'Cancel',
+    delete: 'Delete',
+    untitled: 'Untitled',
+    grade: (g: string) => `Grade ${g}`,
+  },
+  projects: {
+    title: 'Projects',
+    inProgress: (n: number): string => (n === 1 ? 'project in progress' : 'projects in progress'),
+    longest: 'Oldest: ',
+    days: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+    hardest: 'hardest',
+    newest: 'Newest',
+    hardestSort: 'Hardest',
+    since: (day: string) => `Since ${day}`,
+    emptyTitle: 'No projects yet',
+    emptyBody: 'Save a problem you want to send. A grade is enough. Name, notes and a photo are optional.',
+    newRoute: 'New route',
+  },
+  log: {
+    title: 'Log',
+    sends: 'sends',
+    thisMonth: 'this month',
+    hardest: 'hardest',
+    caption: 'Solid holds are sends, dashed ones are projects.',
+    sent: (day: string) => `Sent ${day}`,
+    emptyTitle: 'No sends yet',
+    emptyBody: 'When you mark a project as sent it shows up here, grouped by month.',
+    toProjects: 'Go to projects',
+  },
+  route: {
+    back: 'Back',
+    edit: 'Edit',
+    addPhoto: 'Add photo',
+    sent: (day: string) => `Sent ${day}`,
+    projectToday: 'Project since today',
+    projectFor: (n: number) => (n === 1 ? 'Project for 1 day' : `Project for ${n} days`),
+    added: (day: string) => `Added ${day}`,
+    notes: 'Notes',
+    markSent: 'Mark as sent',
+    moveBack: 'Move back to projects',
+    deleteTitle: 'Delete route?',
+    deleteBody: "The route and its photo will be gone. This can't be undone.",
+  },
+  attempts: {
+    title: 'Attempts',
+    today: 'Today',
+    todayHint: 'Tap + after every go.',
+    count: (n: number): string => (n === 1 ? '1 attempt' : `${n} attempts`),
+    sessions: (n: number): string => (n === 1 ? 'in 1 session' : `over ${n} sessions`),
+    add: 'Add attempt',
+    remove: 'Remove attempt',
+    empty: 'No attempts yet. A bar shows up for every session you log.',
+    perSession: 'Per session',
+    flash: 'Flash',
+    flashHint: 'Sent on the first try.',
+    sentOn: (n: number) => `Sent on attempt ${n}.`,
+  },
+  form: {
+    newTitle: 'New route',
+    editTitle: 'Edit',
+    grade: 'Grade',
+    gradeError: 'Pick a grade first',
+    name: 'Name',
+    namePlaceholder: 'E.g. Yellow arête',
+    notes: 'Notes',
+    notesPlaceholder: 'Beta, where it is, what makes it hard…',
+    photo: 'Photo',
+    optional: 'optional',
+    takePhoto: 'Take photo',
+    choosePhoto: 'Choose photo',
+    changePhoto: 'Change',
+    retake: 'Retake',
+    remove: 'Remove',
+    noCameraTitle: 'No camera access',
+    noCameraBody: 'Allow camera access for BouldR in Settings to photograph a route.',
+    cameraUnavailableTitle: 'Camera not available',
+    cameraUnavailableBody: 'Choose a photo from your library instead.',
+    libraryErrorTitle: "Couldn't open your photos",
+    libraryErrorBody: 'Try again.',
+    saveErrorTitle: "Couldn't save",
+    saveErrorBody: 'Something went wrong. Try again.',
+    saveProject: 'Save as project',
+    alreadySent: 'Already sent – save to log',
+    saveChanges: 'Save changes',
+  },
+  settings: {
+    title: 'Settings',
+    about: "A bouldering log. Save the problems you're working on, tick them off when you send them and watch your grade grow.",
+    version: (v: string) => `Version ${v}`,
+    language: 'Language',
+    system: 'Phone',
+    systemHint: (name: string) => `Follows the phone's language (${name}).`,
+    yourData: 'Your data',
+    projects: 'Projects',
+    sends: 'Sends',
+    photos: 'Photos',
+    count: (n: number) => String(n),
+    localOnly: 'Everything stays on this phone.',
+    demo: 'Demo',
+    addExamples: 'Add example routes',
+    examplesAdded: 'Done',
+    examplesAddedBody: (n: number) => `${n} example routes were added.`,
+    deleteAll: 'Delete all routes',
+    deleteAllTitle: 'Delete all routes?',
+    deleteAllBody: "All projects, sends and photos will be gone. This can't be undone.",
+    deleteAllConfirm: 'Delete everything',
+  },
+};
+
+export type Strings = typeof en;
+
+const sv: Strings = {
+  tabs: { projects: 'Projekt', log: 'Loggbok', settings: 'Inställningar' },
+  common: {
+    cancel: 'Avbryt',
+    delete: 'Radera',
+    untitled: 'Utan namn',
+    grade: (g) => `Grad ${g}`,
+  },
+  projects: {
+    title: 'Projekt',
+    inProgress: () => 'projekt på gång',
+    longest: 'Längst kvar: ',
+    days: (n) => (n === 1 ? '1 dag' : `${n} dagar`),
+    hardest: 'svåraste',
+    newest: 'Nyast',
+    hardestSort: 'Svårast',
+    since: (day) => `Sedan ${day}`,
+    emptyTitle: 'Inget projekt än',
+    emptyBody: 'Spara ett problem du vill klara. Grad räcker, namn, anteckning och bild kan du lägga till om du vill.',
+    newRoute: 'Ny rutt',
+  },
+  log: {
+    title: 'Loggbok',
+    sends: 'toppade',
+    thisMonth: 'den här månaden',
+    hardest: 'svåraste',
+    caption: 'Fyllda grepp är toppade, streckade är projekt.',
+    sent: (day) => `Toppad ${day}`,
+    emptyTitle: 'Inga toppningar än',
+    emptyBody: 'När du markerar ett projekt som toppat hamnar det här, sorterat efter månad.',
+    toProjects: 'Till projekten',
+  },
+  route: {
+    back: 'Tillbaka',
+    edit: 'Redigera',
+    addPhoto: 'Lägg till bild',
+    sent: (day) => `Toppad ${day}`,
+    projectToday: 'Projekt sedan i dag',
+    projectFor: (n) => (n === 1 ? 'Projekt i 1 dag' : `Projekt i ${n} dagar`),
+    added: (day) => `Tillagd ${day}`,
+    notes: 'Anteckning',
+    markSent: 'Markera som toppad',
+    moveBack: 'Flytta tillbaka till projekt',
+    deleteTitle: 'Radera rutten?',
+    deleteBody: 'Rutten och dess bild försvinner. Det går inte att ångra.',
+  },
+  attempts: {
+    title: 'Försök',
+    today: 'I dag',
+    todayHint: 'Tryck + efter varje försök.',
+    count: (n) => `${n} försök`,
+    sessions: (n) => (n === 1 ? 'på 1 pass' : `på ${n} pass`),
+    add: 'Lägg till försök',
+    remove: 'Ta bort försök',
+    empty: 'Inga försök än. Varje pass du loggar blir en stapel.',
+    perSession: 'Per pass',
+    flash: 'Flash',
+    flashHint: 'Toppad på första försöket.',
+    sentOn: (n) => `Toppad på försök ${n}.`,
+  },
+  form: {
+    newTitle: 'Ny rutt',
+    editTitle: 'Redigera',
+    grade: 'Grad',
+    gradeError: 'Välj en grad först',
+    name: 'Namn',
+    namePlaceholder: 'T.ex. Gula kanten',
+    notes: 'Anteckning',
+    notesPlaceholder: 'Beta, var den sitter, vad som är svårt…',
+    photo: 'Bild',
+    optional: 'valfritt',
+    takePhoto: 'Ta foto',
+    choosePhoto: 'Välj bild',
+    changePhoto: 'Byt bild',
+    retake: 'Ta nytt',
+    remove: 'Ta bort',
+    noCameraTitle: 'Ingen kamerabehörighet',
+    noCameraBody: 'Tillåt kameran för BouldR i Inställningar för att fota en rutt.',
+    cameraUnavailableTitle: 'Kameran är inte tillgänglig',
+    cameraUnavailableBody: 'Välj en bild från biblioteket i stället.',
+    libraryErrorTitle: 'Kunde inte öppna bilderna',
+    libraryErrorBody: 'Försök igen.',
+    saveErrorTitle: 'Kunde inte spara',
+    saveErrorBody: 'Något gick fel. Försök igen.',
+    saveProject: 'Spara som projekt',
+    alreadySent: 'Redan toppad – spara i loggboken',
+    saveChanges: 'Spara ändringar',
+  },
+  settings: {
+    title: 'Inställningar',
+    about: 'En loggbok för bouldering. Spara problemen du jobbar på, bocka av dem när du toppar och se din grad växa.',
+    version: (v) => `Version ${v}`,
+    language: 'Språk',
+    system: 'Telefonen',
+    systemHint: (name) => `Följer telefonens språk (${name.toLowerCase()}).`,
+    yourData: 'Din data',
+    projects: 'Projekt',
+    sends: 'Toppade',
+    photos: 'Bilder',
+    count: (n) => `${n} st`,
+    localOnly: 'Allt sparas bara på den här telefonen.',
+    demo: 'Demo',
+    addExamples: 'Lägg till exempelrutter',
+    examplesAdded: 'Klart',
+    examplesAddedBody: (n) => `${n} exempelrutter har lagts till.`,
+    deleteAll: 'Radera alla rutter',
+    deleteAllTitle: 'Radera alla rutter?',
+    deleteAllBody: 'Alla projekt, toppningar och bilder försvinner. Det går inte att ångra.',
+    deleteAllConfirm: 'Radera allt',
+  },
+};
+
+const strings: Record<Lang, Strings> = { en, sv };
+
+/** Each language's name in its own language, for the picker. */
+export const languageNames: Record<Lang, string> = { en: 'English', sv: 'Svenska' };
+
+/** The phone's language if the app has it, otherwise English. */
+function systemLang(): Lang {
+  for (const locale of getLocales()) {
+    if (locale.languageCode === 'sv') return 'sv';
+    if (locale.languageCode === 'en') return 'en';
+  }
+  return 'en';
+}
+
+const PREF_KEY = 'bouldr.language';
+
+function readPref(): LangPref {
+  try {
+    const v = Storage.getItemSync(PREF_KEY);
+    return v === 'en' || v === 'sv' ? v : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+type I18n = { t: Strings; lang: Lang; pref: LangPref; systemLang: Lang; setPref(pref: LangPref): void };
+
+const I18nContext = createContext<I18n | null>(null);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  // Read synchronously so the first frame is already in the right language.
+  const [pref, setPrefState] = useState<LangPref>(readPref);
+
+  const value = useMemo<I18n>(() => {
+    const sys = systemLang();
+    const lang = pref === 'system' ? sys : pref;
+    return {
+      t: strings[lang],
+      lang,
+      pref,
+      systemLang: sys,
+      setPref(next) {
+        setPrefState(next);
+        try {
+          if (next === 'system') Storage.removeItemSync(PREF_KEY);
+          else Storage.setItemSync(PREF_KEY, next);
+        } catch {
+          // Not saved: the choice still applies until the app restarts.
+        }
+      },
+    };
+  }, [pref]);
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n(): I18n {
+  const ctx = useContext(I18nContext);
+  if (!ctx) throw new Error('useI18n must be used inside LanguageProvider');
+  return ctx;
+}

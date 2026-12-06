@@ -1,0 +1,58 @@
+import type { Lang } from './i18n';
+
+const months: Record<Lang, string[]> = {
+  sv: ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+};
+
+/** Today as YYYY-MM-DD in local time. */
+export function today(): string {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function parts(day: string) {
+  const [y, m, d] = day.split('-').map(Number);
+  return { y, m, d };
+}
+
+/** "21 maj" / "May 21", with the year added when it isn't this year. */
+export function formatDay(day: string, lang: Lang): string {
+  if (!day) return '';
+  const { y, m, d } = parts(day);
+  const year = y !== new Date().getFullYear();
+  if (lang === 'en') return `${months.en[m - 1].slice(0, 3)} ${d}${year ? `, ${y}` : ''}`;
+  return `${d} ${months.sv[m - 1]}${year ? ` ${y}` : ''}`;
+}
+
+/** "Dec 4" / "4 dec", for tight spots like chart labels. */
+export function formatShort(day: string, lang: Lang): string {
+  const { m, d } = parts(day);
+  const month = months[lang][m - 1].slice(0, 3);
+  return lang === 'en' ? `${month} ${d}` : `${d} ${month}`;
+}
+
+/** "November 2026" – used for grouping the log. */
+export function formatMonth(day: string, lang: Lang): string {
+  const { y, m } = parts(day);
+  const name = months[lang][m - 1];
+  return `${name[0].toUpperCase()}${name.slice(1)} ${y}`;
+}
+
+/** Days between a YYYY-MM-DD and today. */
+export function daysSince(day: string): number {
+  const { y, m, d } = parts(day);
+  const then = new Date(y, m - 1, d).getTime();
+  const t = parts(today());
+  const now = new Date(t.y, t.m - 1, t.d).getTime();
+  return Math.max(0, Math.round((now - then) / 86_400_000));
+}
+
+/** A YYYY-MM-DD a number of days back from today. */
+export function daysAgo(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  const p = (x: number) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
