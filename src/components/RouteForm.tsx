@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
+import { usePreventRemove } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
@@ -58,6 +59,20 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
 
   const grade = buildGrade({ number, letter, plus });
 
+  // Leaving with changes (Cancel, or swiping the sheet down) asks first. Nothing changed: it just closes.
+  const photoName = photo?.kind === 'stored' ? photo.name : photo?.kind === 'picked' ? photo.uri : null;
+  const changed =
+    grade !== (initial?.grade ?? '') ||
+    name !== (initial?.name ?? '') ||
+    notes !== (initial?.notes ?? '') ||
+    photoName !== (initial?.image ?? null);
+  const allowLeave = usePreventRemove(changed && !saving, ({ repeat }) => {
+    Alert.alert(initial ? t.form.discardChanges : t.form.discardNew, undefined, [
+      { text: t.form.keepEditing, style: 'cancel' },
+      { text: t.form.discard, style: 'destructive', onPress: repeat },
+    ]);
+  });
+
   // In V mode a V grade is picked and its Font grade stored. An untouched grade stays as it was.
   const pickV = (v: VGrade) => {
     const f = parseGrade(vToFont(v));
@@ -99,6 +114,8 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
     }
     if (saving) return;
     setSaving(true);
+    // Saving closes the form on purpose, so it skips the discard question.
+    allowLeave();
     (async () => {
       try {
         let image: string | null = null;

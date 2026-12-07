@@ -135,6 +135,11 @@ const en = {
     saveProject: 'Save as project',
     alreadySent: 'Already sent – save to log',
     saveChanges: 'Save changes',
+    /** Asked when leaving the form with changes that aren't saved. */
+    discardChanges: 'Discard changes?',
+    discardNew: 'Discard this route?',
+    keepEditing: 'Keep editing',
+    discard: 'Discard',
   },
   settings: {
     title: 'Settings',
@@ -306,6 +311,10 @@ const sv: Strings = {
     saveProject: 'Spara som projekt',
     alreadySent: 'Redan toppad – spara i loggboken',
     saveChanges: 'Spara ändringar',
+    discardChanges: 'Släng ändringarna?',
+    discardNew: 'Släng den här rutten?',
+    keepEditing: 'Fortsätt redigera',
+    discard: 'Släng',
   },
   settings: {
     title: 'Inställningar',
