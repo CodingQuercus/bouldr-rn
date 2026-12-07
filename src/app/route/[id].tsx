@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
@@ -35,7 +35,6 @@ export default function RouteDetailScreen() {
   const last = useRef(found);
   if (found) last.current = found;
   const route = found ?? last.current;
-  const bounce = useRef(new Animated.Value(1)).current;
   const [moment, setMoment] = useState(false);
   const { t, lang } = useI18n();
 
@@ -50,17 +49,13 @@ export default function RouteDetailScreen() {
 
   const sentAfter = route.sentAt ? daysBetween(route.createdAt, route.sentAt) : 0;
 
-  // Sending gets its moment; as that fades, the hold here bounces as if it landed.
+  // Sending gets its moment over the screen; the hold here stays still under it.
   const top = async () => {
     await setSent(route.id, true);
     success();
     setMoment(true);
   };
-  const landed = () => {
-    setMoment(false);
-    bounce.setValue(0.6);
-    Animated.spring(bounce, { toValue: 1, friction: 3, tension: 140, useNativeDriver: true }).start();
-  };
+  const landed = () => setMoment(false);
 
   // No "are you sure?": the route goes, and the bar at the bottom brings it back.
   const deleteRoute = () => {
@@ -101,15 +96,13 @@ export default function RouteDetailScreen() {
             >
               <Image source={uri} style={styles.photo} contentFit="cover" transition={200} />
             </Pressable>
-            <Animated.View style={[styles.photoHold, { transform: [{ scale: bounce }] }]}>
+            <View style={styles.photoHold}>
               <GradeHold grade={route.grade} size={100} tilt={-8} />
-            </Animated.View>
+            </View>
           </View>
         ) : (
           <View style={styles.panel}>
-            <Animated.View style={{ transform: [{ scale: bounce }] }}>
-              <GradeHold grade={route.grade} size={150} tilt={-8} />
-            </Animated.View>
+            <GradeHold grade={route.grade} size={150} tilt={-8} />
             <Pressable style={styles.addPhoto} onPress={() => router.push(`/edit/${route.id}`)} accessibilityRole="button">
               <Icon name="camera" size={16} />
               {/* It sits on the hold's panel, which has a fixed height: grows like a button, no more. */}

@@ -29,7 +29,8 @@ payoff.
   was added: "On attempt 3, the same day". On the first try the title is
   "Flash!" and the line is "First try".
 - It lasts about two seconds and closes by itself; a tap closes it sooner.
-  As it fades, the hold on the route screen bounces, as if it landed there.
+  (The hold on the route screen used to bounce as it faded. It looked odd
+  after the moment, so it stays still now.)
 - The story stays on the route afterwards, in the attempts card: "Sent on
   attempt 36, after 30 days."
 - **Reduce Motion:** no chalk and no pop, the moment only fades in and out.
