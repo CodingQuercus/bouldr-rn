@@ -46,7 +46,6 @@ const en = {
     sends: (n: number): string => (n === 1 ? 'send' : 'sends'),
     hardest: 'Hardest send',
     hardestA11y: (g: string) => `Hardest send: ${g}`,
-    caption: 'Solid holds are sends, dashed ones are projects.',
     allTime: 'All time',
     year: 'Year',
     month: 'Month',
@@ -61,11 +60,11 @@ const en = {
     emptyTitle: 'No sends yet',
     emptyBody: 'When you mark a project as sent it shows up here, grouped by month.',
     toProjects: 'Go to projects',
-    progressTitle: 'Hardest per month',
-    progress: (from: string, to: string) => `From ${from} to ${to}`,
-    /** One row of the pyramid, read out: "Grade 6: 3 sent, 1 project". */
-    pyramidRow: (grade: string, sent: number, projects: number): string =>
-      [`${grade}:`, [sent > 0 && `${sent} sent`, projects > 0 && (projects === 1 ? '1 project' : `${projects} projects`)].filter(Boolean).join(', ')].join(' '),
+    perMonthTitle: 'Sends per month',
+    /** Under the chart, when one month has the most sends: "Most in November: 5". */
+    mostIn: (month: string, n: number) => `Most in ${month}: ${n}`,
+    /** One row of the pyramid, read out: "Grade 6: 3 sent". */
+    pyramidRow: (grade: string, sent: number): string => `${grade}: ${sent} sent`,
   },
   undo: {
     action: 'Undo',
@@ -224,7 +223,6 @@ const sv: Strings = {
     sends: () => 'toppade',
     hardest: 'Svåraste topp',
     hardestA11y: (g) => `Svåraste topp: ${g}`,
-    caption: 'Fyllda grepp är toppade, streckade är projekt.',
     allTime: 'Totalt',
     year: 'År',
     month: 'Månad',
@@ -240,10 +238,9 @@ const sv: Strings = {
     emptyTitle: 'Inga toppningar än',
     emptyBody: 'När du markerar ett projekt som toppat hamnar det här, sorterat efter månad.',
     toProjects: 'Till projekten',
-    progressTitle: 'Svårast per månad',
-    progress: (from, to) => `Från ${from} till ${to}`,
-    pyramidRow: (grade, sent, projects) =>
-      [`${grade}:`, [sent > 0 && `${sent} toppade`, projects > 0 && `${projects} projekt`].filter(Boolean).join(', ')].join(' '),
+    perMonthTitle: 'Toppat per månad',
+    mostIn: (month, n) => `Flest i ${month}: ${n}`,
+    pyramidRow: (grade, sent) => `${grade}: ${sent} toppade`,
   },
   undo: {
     action: 'Ångra',

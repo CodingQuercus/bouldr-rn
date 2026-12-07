@@ -1,5 +1,11 @@
 # Grade progress
 
+**Replaced** by a sends-per-month chart (`src/components/SendsPerMonth.tsx`):
+bars read as an amount at a glance, so bars as tall as a grade looked like a
+send count. Grade over time is still there by stepping back through months,
+where the card's hold is that month's hardest send. The plan below is kept
+as it was.
+
 **Status: done.** The card is `src/components/Progress.tsx`, shown in
 `src/app/(tabs)/log.tsx`. Tried in the iOS simulator: All time and Year in
 light and dark, Font and V-scale, and left out for Month. Android not tried

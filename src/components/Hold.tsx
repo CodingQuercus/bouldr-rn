@@ -55,30 +55,17 @@ type HoldShapeProps = {
   shape?: Shape;
   /** Bolt hole in the middle, as on a real hold. Off when a grade sits on top. */
   bolt?: boolean;
-  /** Outline only, for routes that are still projects in the pyramid. */
-  ghost?: boolean;
   stroke?: number;
-  /** Dash colour for ghost holds; defaults to the hold's light tone. */
-  ghostColor?: string;
 };
 
-export function HoldShape({ size, colors, shape = shapes[0], bolt, ghost, stroke = 7, ghostColor }: HoldShapeProps) {
+export function HoldShape({ size, colors, shape = shapes[0], bolt, stroke = 7 }: HoldShapeProps) {
   return (
     <Svg width={size} height={size} viewBox="-6 -6 112 112">
-      <Polygon
-        points={pts(shape.outline)}
-        fill={ghost ? 'transparent' : colors.light}
-        stroke={ghost ? ghostColor ?? colors.light : colors.outline}
-        strokeWidth={ghost ? stroke * 0.8 : stroke}
-        strokeLinejoin="miter"
-        strokeDasharray={ghost ? '10 8' : undefined}
-      />
-      {!ghost && <Polygon points={pts(shape.facet)} fill={colors.dark} />}
-      {!ghost && (
-        // Redraw the outline over the facet so the facet doesn't eat into it.
-        <Polygon points={pts(shape.outline)} fill="none" stroke={colors.outline} strokeWidth={stroke} strokeLinejoin="miter" />
-      )}
-      {bolt && !ghost && (
+      <Polygon points={pts(shape.outline)} fill={colors.light} stroke={colors.outline} strokeWidth={stroke} strokeLinejoin="miter" />
+      <Polygon points={pts(shape.facet)} fill={colors.dark} />
+      {/* Redraw the outline over the facet so the facet doesn't eat into it. */}
+      <Polygon points={pts(shape.outline)} fill="none" stroke={colors.outline} strokeWidth={stroke} strokeLinejoin="miter" />
+      {bolt && (
         <>
           <Ellipse cx={50} cy={54} rx={17} ry={11} fill={holdBolt.rim} />
           <Ellipse cx={50} cy={53} rx={12} ry={7} fill={holdBolt.shine} />

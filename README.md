@@ -28,13 +28,14 @@ a chalk-grey background.
   set in Settings and V by default on phones set to the US or Canada.
   Routes are always saved in Font, so switching changes nothing stored, and
   a hold keeps its colour in both.
-- **Grade pyramid from holds.** In the log, every route is a small hold:
-  solid ones are sent, dashed ones are still projects. The log can be
+- **Grade pyramid from holds.** In the log, every send is a small hold in
+  its grade's row. Projects stay in the Projects tab. The log can be
   filtered to a month or a year and stepped back through time, with the
-  sends compared to the period before.
-- **Hardest per month.** Under the pyramid, one bar per month as tall as the
-  hardest send that month, drawn in that grade's colours, so you can see
-  whether you're getting stronger.
+  sends compared to the period before, and the card's big hold showing the
+  hardest send of that period.
+- **Sends per month.** Under the pyramid, one bar per month with the number
+  of sends, so you can see how steadily you climb. The bars count; the
+  pyramid shows the grades.
 - **Attempts per project.** A route counts your goes, one session per day.
   The route screen has a counter for today and a bar per session, drawn
   like the holds. Sending counts as an attempt, so a first-try send shows

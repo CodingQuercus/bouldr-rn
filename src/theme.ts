@@ -26,11 +26,8 @@ export type Palette = {
   hero: string;
   heroText: string;
   heroSoft: string;
-  heroCaption: string;
   heroLine: string;
   heroStep: string;
-  /** Pyramid dashes for the darkest holds, which vanish on the hero card. */
-  heroGhost: string;
   /** Chosen chips, keys and segments, and the text on them. */
   selected: string;
   onSelected: string;
@@ -74,10 +71,8 @@ export const palettes: Record<Scheme, Palette> = {
     hero: ink,
     heroText: white,
     heroSoft: '#B4B4B0',
-    heroCaption: '#8D8D8A',
     heroLine: '#3A3A3A',
     heroStep: '#2E2E2C',
-    heroGhost: '#9A9A96',
     selected: ink,
     onSelected: white,
     onSelectedAccent: lime,
@@ -106,10 +101,8 @@ export const palettes: Record<Scheme, Palette> = {
     hero: '#262625',
     heroText: '#F1F1EE',
     heroSoft: '#B4B4AF',
-    heroCaption: '#86867F',
     heroLine: '#3A3A38',
     heroStep: '#343432',
-    heroGhost: '#8A8A84',
     selected: lime,
     onSelected: ink,
     onSelectedAccent: ink,

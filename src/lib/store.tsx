@@ -223,17 +223,16 @@ export type PyramidRow = {
   /** Higher is harder; rows are sorted by it. */
   rank: number;
   sent: number;
-  projects: number;
 };
 
 /**
- * One row per grade that has any route, hardest first: per grade number in Font, per V grade
- * in V. Archived projects are left out.
+ * One row per grade with a send, hardest first: per grade number in Font, per V grade in V.
+ * Only sends: projects belong to the Projects tab.
  */
 export function pyramid(routes: Route[], scale: GradeScale = 'font'): PyramidRow[] {
   const rows = new Map<string, PyramidRow>();
   for (const r of routes) {
-    if (r.archivedAt && !r.sentAt) continue;
+    if (!r.sentAt) continue;
     const n = parseGrade(r.grade).number;
     if (n == null) continue;
     const v = scale === 'v' ? fontToV(r.grade) : null;
@@ -243,10 +242,8 @@ export function pyramid(routes: Route[], scale: GradeScale = 'font'): PyramidRow
       colorNumber: v ? parseGrade(vToFont(v)).number ?? n : n,
       rank: v ? vGrades.indexOf(v) : n,
       sent: 0,
-      projects: 0,
     };
-    if (r.sentAt) row.sent++;
-    else row.projects++;
+    row.sent++;
     rows.set(label, row);
   }
   return [...rows.values()].sort((a, b) => b.rank - a.rank);

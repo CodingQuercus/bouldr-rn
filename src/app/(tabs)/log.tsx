@@ -6,7 +6,7 @@ import { Button } from '@/components/Button';
 import { FilterChip } from '@/components/FilterChip';
 import { GradeHold } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
-import { Progress } from '@/components/Progress';
+import { SendsPerMonth } from '@/components/SendsPerMonth';
 import { Pyramid } from '@/components/Pyramid';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
@@ -43,7 +43,7 @@ function shiftKey(kind: Kind, key: string, delta: number): string {
 /** Everything you've sent, filtered to a month, a year or all time, with a grade pyramid on top. */
 export default function LogScreen() {
   const styles = useStyles();
-  const { sends, projects, ready, attemptTotal } = useRoutes();
+  const { sends, ready, attemptTotal } = useRoutes();
   const { t, lang } = useI18n();
   const [kind, setKind] = useState<Kind>('all');
   const [key, setKey] = useState('');
@@ -60,9 +60,8 @@ export default function LogScreen() {
 
   const inPeriod = useMemo(() => sends.filter((r) => r.sentAt!.startsWith(key)), [sends, key]);
   const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
-  // Open projects are only drawn when the period is still going.
   const { scale, show } = useGradeScale();
-  const rows = useMemo(() => pyramid(isCurrent ? [...inPeriod, ...projects] : inPeriod, scale), [inPeriod, projects, isCurrent, scale]);
+  const rows = useMemo(() => pyramid(inPeriod, scale), [inPeriod, scale]);
 
   const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
   const inline = (k: string) => (kind === 'month' ? monthName(`${k}-01`, lang) : k);
@@ -154,15 +153,10 @@ export default function LogScreen() {
                     <>
                       <View style={styles.divider} />
                       <Pyramid rows={rows} />
-                      {isCurrent && projects.length > 0 && (
-                        <Text style={styles.caption} maxFontSizeMultiplier={1.8}>
-                          {t.log.caption}
-                        </Text>
-                      )}
                     </>
                   )}
                 </View>
-                {kind !== 'month' && <Progress sends={sends} kind={kind} year={kind === 'year' ? key : undefined} />}
+                {kind !== 'month' && <SendsPerMonth sends={sends} kind={kind} year={kind === 'year' ? key : undefined} />}
               </>
             )}
           </View>
@@ -236,7 +230,6 @@ const useStyles = makeStyles((c) => ({
   sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.heroLine, marginVertical: 16 },
-  caption: { fontFamily: font.regular, fontSize: 12, color: c.heroCaption, marginTop: 12 },
   month: { fontFamily: font.display, fontSize: 24, color: c.text, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },
   nothing: { fontFamily: font.regular, fontSize: 15, color: c.textSoft, textAlign: 'center', paddingHorizontal: 32, paddingTop: 28 },
 }));
