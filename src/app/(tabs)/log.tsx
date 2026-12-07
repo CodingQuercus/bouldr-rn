@@ -66,8 +66,6 @@ export default function LogScreen() {
   const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
   const inline = (k: string) => (kind === 'month' ? monthName(`${k}-01`, lang) : k);
 
-  // Only a month or a year compares itself with the one before; each send shows its own Flash badge.
-  const sub = canPrev ? t.log.compare(inPeriod.length - sends.filter((r) => r.sentAt!.startsWith(shiftKey(kind, key, -1))).length, inline(shiftKey(kind, key, -1)), kind === 'month') : '';
 
   const sections = useMemo(() => {
     const groups: { title: string; data: Route[] }[] = [];
@@ -131,11 +129,6 @@ export default function LogScreen() {
                           {t.log.sends(inPeriod.length)}
                         </Text>
                       </View>
-                      {!!sub && (
-                        <Text style={styles.sub} maxFontSizeMultiplier={1.8}>
-                          {sub}
-                        </Text>
-                      )}
                     </View>
                     {best && (
                       <>
@@ -227,7 +220,6 @@ const useStyles = makeStyles((c) => ({
   count: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 8 },
   big: { fontFamily: font.display, fontSize: 72, lineHeight: 76, color: c.lime },
   bigLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
-  sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.heroLine, marginVertical: 16 },
   month: { fontFamily: font.display, fontSize: 24, color: c.text, paddingHorizontal: 20, paddingTop: 26, paddingBottom: 10 },

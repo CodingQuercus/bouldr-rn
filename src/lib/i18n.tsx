@@ -52,9 +52,6 @@ const en = {
     previous: 'Previous',
     next: 'Next',
     since: (day: string) => `Since ${day}`,
-    /** Sends compared with the period before. month is true when label is a month. */
-    compare: (diff: number, label: string, _month: boolean): string =>
-      diff > 0 ? `${diff} more than ${label}` : diff < 0 ? `${-diff} fewer than ${label}` : `Same as ${label}`,
     nothingIn: (label: string, _month: boolean): string => `Nothing sent in ${label}.`,
     sent: (day: string) => `Sent ${day}`,
     emptyTitle: 'No sends yet',
@@ -229,10 +226,6 @@ const sv: Strings = {
     previous: 'Föregående',
     next: 'Nästa',
     since: (day) => `Sedan ${day}`,
-    compare: (diff, label, month) => {
-      const l = month ? `i ${label}` : label;
-      return diff > 0 ? `${diff} fler än ${l}` : diff < 0 ? `${-diff} färre än ${l}` : `Lika många som ${l}`;
-    },
     nothingIn: (label, month) => (month ? `Inget toppat i ${label}.` : `Inget toppat under ${label}.`),
     sent: (day) => `Toppad ${day}`,
     emptyTitle: 'Inga toppningar än',

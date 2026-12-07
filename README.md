@@ -31,8 +31,8 @@ a chalk-grey background.
 - **Grade pyramid from holds.** In the log, every send is a small hold in
   its grade's row. Projects stay in the Projects tab. The log can be
   filtered to a month or a year and stepped back through time, with the
-  sends compared to the period before, and the card's big hold showing the
-  hardest send of that period.
+  card's big hold showing the hardest send of that period. There's no
+  "fewer than last month": a quiet month isn't something to be told off for.
 - **Sends per month.** Under the pyramid, one bar per month with the number
   of sends, so you can see how steadily you climb. The bars count; the
   pyramid shows the grades.
