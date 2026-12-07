@@ -2,7 +2,7 @@
 
 A bouldering log for iOS and Android, built with Expo and React Native.
 
-Save the problems you're working on, mark them as sent, and watch your
+Save the routes you're working on, mark them as sent, and watch your
 grade pyramid fill up. A grade is all a route needs. Name, notes and a photo
 are optional.
 
