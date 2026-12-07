@@ -56,6 +56,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
   const [photo, setPhoto] = useState<Photo>(initial?.image ? { kind: 'stored', name: initial.image } : null);
   const [gradeError, setGradeError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const grade = buildGrade({ number, letter, plus });
 
@@ -66,10 +67,18 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
     name !== (initial?.name ?? '') ||
     notes !== (initial?.notes ?? '') ||
     photoName !== (initial?.image ?? null);
-  const allowLeave = usePreventRemove(changed && !saving, ({ repeat }) => {
+  // Saving and Discard both turn the guard off in the same handler that lets the screen go.
+  const allowLeave = usePreventRemove(changed && !saving && !leaving, ({ repeat }) => {
     Alert.alert(initial ? t.form.discardChanges : t.form.discardNew, undefined, [
       { text: t.form.keepEditing, style: 'cancel' },
-      { text: t.form.discard, style: 'destructive', onPress: repeat },
+      {
+        text: t.form.discard,
+        style: 'destructive',
+        onPress: () => {
+          setLeaving(true);
+          repeat();
+        },
+      },
     ]);
   });
 
