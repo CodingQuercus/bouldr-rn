@@ -267,8 +267,8 @@ const examples: {
 }[] = [
   {
     grade: '6B', added: 12, sent: null, tries: [[12, 4], [8, 6], [3, 5]],
-    en: ['Yellow arête', 'Right foot high on the volume, then a long move to the lip.\nRest before the last move.'],
-    sv: ['Gula kanten', 'Höger fot högt på volymen, sen långt till krönet.\nVila innan sista draget.'],
+    en: ['Big volume', 'Right foot high on the volume, then a long move to the lip.\nRest before the last move.'],
+    sv: ['Stora volymen', 'Höger fot högt på volymen, sen långt till krönet.\nVila innan sista draget.'],
   },
   {
     grade: '7A', added: 30, sent: null, tries: [[30, 5], [23, 7], [16, 6], [9, 8], [2, 9]],
@@ -293,8 +293,8 @@ const examples: {
   { grade: '5B', added: 50, sent: 48, tries: [[48, 1]], en: ['Warm-up', ''], sv: ['Uppvärmningen', ''] },
   {
     grade: '5C+', added: 34, sent: 26, tries: [[34, 3], [26, 2]],
-    en: ['The Dihedral', 'Stem all the way up.'],
-    sv: ['Diedern', 'Stemma hela vägen upp.'],
+    en: ['The Corner', 'Stem all the way up.'],
+    sv: ['Hörnet', 'Stemma hela vägen upp.'],
   },
   {
     grade: '6B+', added: 70, sent: 9, tries: [[30, 6], [23, 8], [16, 7], [9, 4]],
