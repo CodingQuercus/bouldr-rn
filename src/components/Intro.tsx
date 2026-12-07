@@ -9,7 +9,7 @@ export const INTRO_LOGO_SIZE = 240;
 /**
  * Picks up where the native splash leaves off. The splash image is the climber alone;
  * here the holds pop in around him and the wordmark slides up, then everything fades
- * into the app. About a second and a half, and skipped when Reduce Motion is on.
+ * into the app. About two seconds, and skipped when Reduce Motion is on.
  */
 export function Intro({ onReady, onDone }: { onReady: () => void; onDone: () => void }) {
   const styles = useStyles();
@@ -30,8 +30,9 @@ export function Intro({ onReady, onDone }: { onReady: () => void; onDone: () => 
 
   if (state === 'done') return null;
 
+  // The finished logo stays long enough to read the wordmark before fading into the app.
   const finish = () =>
-    Animated.timing(fade, { toValue: 0, duration: 260, delay: 250, useNativeDriver: true }).start(() => setState('done'));
+    Animated.timing(fade, { toValue: 0, duration: 300, delay: 900, useNativeDriver: true }).start(() => setState('done'));
 
   return (
     <Animated.View
