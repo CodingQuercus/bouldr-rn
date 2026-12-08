@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import type { File } from 'expo-file-system';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -6,7 +7,7 @@ import type { AttemptRow, Route, RouteInput } from './db';
 import { fontToV, gradeRank, parseGrade, vGrades, vToFont, type GradeScale } from './grade';
 import type { Lang } from './i18n';
 import { restoreBackup, writeBackup, type Backup } from './backup';
-import { deleteAllImages, deleteImage } from './images';
+import { deleteAllImages, deleteImage, storeImage } from './images';
 
 export type Session = { day: string; count: number };
 
@@ -165,9 +166,10 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       async addExamples(lang) {
         for (const ex of examples) {
           const [name, notes] = ex[lang];
+          const image = ex.photo == null ? null : await examplePhoto(ex.photo);
           const res = await db.runAsync(
-            'INSERT INTO routes (grade, name, notes, image, createdAt, sentAt, archivedAt) VALUES (?, ?, ?, NULL, ?, ?, ?)',
-            ex.grade, name, notes, daysAgo(ex.added),
+            'INSERT INTO routes (grade, name, notes, image, createdAt, sentAt, archivedAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            ex.grade, name, notes, image, daysAgo(ex.added),
             ex.sent == null ? null : daysAgo(ex.sent),
             ex.archived == null ? null : daysAgo(ex.archived),
           );
@@ -182,6 +184,16 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
   }, [attempts, db, ready, reload, routes]);
 
   return <RoutesContext.Provider value={value}>{children}</RoutesContext.Provider>;
+}
+
+/** Copies a bundled example photo into the image folder. Without it the example just has no photo. */
+async function examplePhoto(module: number): Promise<string | null> {
+  try {
+    const [asset] = await Asset.loadAsync(module);
+    return asset.localUri ? await storeImage(asset.localUri) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Deletes removed routes for real: one, or all of them. Only rows already marked deleted. */
@@ -262,11 +274,15 @@ const examples: {
   /** Days ago the gym took it down, for an archived project. */
   archived?: number;
   tries: [number, number][];
+  /** A bundled photo, copied in like a picked one so it can be deleted with the route. */
+  photo?: number;
   en: [string, string];
   sv: [string, string];
 }[] = [
   {
     grade: '6B', added: 12, sent: null, tries: [[12, 4], [8, 6], [3, 5]],
+    // Photo by Nathan Cima on Unsplash (credited in the README).
+    photo: require('../../assets/examples/big-volume.jpg'),
     en: ['Big volume', 'Right foot high on the volume, then a long move to the lip.\nRest before the last move.'],
     sv: ['Stora volymen', 'Höger fot högt på volymen, sen långt till krönet.\nVila innan sista draget.'],
   },

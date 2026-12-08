@@ -110,3 +110,8 @@ has no routes, so made-up routes never mix into a real log.
 v1 was a native Android app in Kotlin and Jetpack Compose, written for a
 university course. v2 is a rewrite for both platforms with a design system
 built from the logo.
+
+## Credits
+
+The photo on the example route "Big volume" is by
+[Nathan Cima on Unsplash](https://unsplash.com/photos/a-rock-climbing-wall-with-a-yellow-climbing-device-eWsJxnQlE5I).
