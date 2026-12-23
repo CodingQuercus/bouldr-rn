@@ -14,6 +14,7 @@ const en = {
   tabs: { projects: 'Projects', log: 'Log', settings: 'Settings' },
   common: {
     cancel: 'Cancel',
+    done: 'Done',
     delete: 'Delete',
     untitled: 'Untitled',
     grade: (g: string) => `Grade ${g}`,
@@ -119,6 +120,8 @@ const en = {
     editTitle: 'Edit route',
     grade: 'Grade',
     gradeError: 'Pick a grade first',
+    /** Label for the sent date, only when editing a sent route. */
+    sent: 'Sent',
     name: 'Name',
     namePlaceholder: 'E.g. Big volume',
     notes: 'Notes',
@@ -202,6 +205,7 @@ const sv: Strings = {
   tabs: { projects: 'Projekt', log: 'Loggbok', settings: 'Inställningar' },
   common: {
     cancel: 'Avbryt',
+    done: 'Klar',
     delete: 'Radera',
     untitled: 'Utan namn',
     grade: (g) => `Grad ${g}`,
@@ -298,6 +302,7 @@ const sv: Strings = {
     editTitle: 'Redigera rutt',
     grade: 'Grad',
     gradeError: 'Välj en grad först',
+    sent: 'Toppad',
     name: 'Namn',
     namePlaceholder: 'T.ex. Stora volymen',
     notes: 'Anteckning',

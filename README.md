@@ -39,7 +39,8 @@ a chalk-grey background.
 - **Attempts per project.** A route counts your goes, one session per day.
   The route screen has a counter for today and a bar per session, drawn
   like the holds. Sending counts as an attempt, so a first-try send shows
-  up as a **Flash**.
+  up as a **Flash**. Logged a send late? Edit the route to change the day, and
+  that day's attempts move with it.
 - **A moment when you send.** Mark as sent and the hold pops up with chalk
   flying off it, with the story under it: "Sent! On attempt 36 after 30
   days". The story stays on the route afterwards. Calmer with Reduce Motion.

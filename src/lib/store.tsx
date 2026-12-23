@@ -3,7 +3,7 @@ import type { File } from 'expo-file-system';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { daysAgo, today } from './dates';
-import type { AttemptRow, Route, RouteInput } from './db';
+import type { AttemptRow, Route, RouteEdit, RouteInput } from './db';
 import { fontToV, gradeRank, parseGrade, vGrades, vToFont, type GradeScale } from './grade';
 import type { Lang } from './i18n';
 import { restoreBackup, writeBackup, type Backup } from './backup';
@@ -21,7 +21,8 @@ type Store = {
   archived: Route[];
   get(id: number): Route | undefined;
   add(input: RouteInput, sent?: boolean): Promise<number>;
-  update(id: number, input: RouteInput): Promise<void>;
+  /** Saves an edit. A new sent date takes that day's attempts with it. */
+  update(id: number, input: RouteEdit): Promise<void>;
   /** Marking a route as sent counts the send as an attempt if none was logged today. */
   setSent(id: number, sent: boolean): Promise<void>;
   /** Archives a project that can't be sent any more, or brings it back. */
@@ -115,10 +116,23 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       },
       async update(id, input) {
         const old = routes.find((r) => r.id === id);
-        await db.runAsync(
-          'UPDATE routes SET grade = ?, name = ?, notes = ?, image = ? WHERE id = ?',
-          input.grade, input.name.trim(), input.notes.trim(), input.image, id,
-        );
+        const from = old?.sentAt;
+        const to = input.sentAt;
+        await db.withTransactionAsync(async () => {
+          await db.runAsync(
+            'UPDATE routes SET grade = ?, name = ?, notes = ?, image = ? WHERE id = ?',
+            input.grade, input.name.trim(), input.notes.trim(), input.image, id,
+          );
+          if (from && to && from !== to) {
+            await db.runAsync('UPDATE routes SET sentAt = ? WHERE id = ?', to, id);
+            await db.runAsync(
+              `INSERT INTO attempts (routeId, day, count) SELECT routeId, ?, count FROM attempts WHERE routeId = ? AND day = ?
+               ON CONFLICT(routeId, day) DO UPDATE SET count = count + excluded.count`,
+              to, id, from,
+            );
+            await db.runAsync('DELETE FROM attempts WHERE routeId = ? AND day = ?', id, from);
+          }
+        });
         if (old?.image && old.image !== input.image) deleteImage(old.image);
         await reload();
       },

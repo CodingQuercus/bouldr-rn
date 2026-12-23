@@ -15,7 +15,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { RouteInput } from '@/lib/db';
+import { today } from '@/lib/dates';
+import type { RouteEdit } from '@/lib/db';
 import { buildGrade, fontToV, gradeLetters, gradeNumbers, parseGrade, vGrades, vToFont, type GradeLetter, type VGrade } from '@/lib/grade';
 import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
@@ -23,6 +24,7 @@ import { useI18n } from '@/lib/i18n';
 import { imageUri, storeImage } from '@/lib/images';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { font } from '@/theme';
+import { DateField } from './DateField';
 import { GradeHold } from './Hold';
 import { Icon, type IconName } from './Icon';
 
@@ -32,17 +34,19 @@ export type FormValues = { grade: string; name: string; notes: string; image: st
 
 type Props = {
   title: string;
-  initial?: FormValues;
+  initial?: RouteEdit;
+  /** The earliest day the send can be moved to, if there are sessions before it. */
+  sentMin?: string;
   onCancel: () => void;
   /** Renders the footer; `submit` validates, stores a new photo and hands back the input. */
-  footer: (submit: (then: (input: RouteInput) => Promise<void> | void) => void) => ReactNode;
+  footer: (submit: (then: (input: RouteEdit) => Promise<void> | void) => void) => ReactNode;
 };
 
 /**
  * The form behind New route and Edit. Grade first since that's all a
  * route needs; name, notes and photo are optional extras.
  */
-export function RouteForm({ title, initial, onCancel, footer }: Props) {
+export function RouteForm({ title, initial, sentMin, onCancel, footer }: Props) {
   const { c } = useTheme();
   const styles = useStyles();
   const { t } = useI18n();
@@ -54,6 +58,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
   const [name, setName] = useState(initial?.name ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
   const [photo, setPhoto] = useState<Photo>(initial?.image ? { kind: 'stored', name: initial.image } : null);
+  const [sentAt, setSentAt] = useState(initial?.sentAt ?? null);
   const [gradeError, setGradeError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -66,6 +71,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
     grade !== (initial?.grade ?? '') ||
     name !== (initial?.name ?? '') ||
     notes !== (initial?.notes ?? '') ||
+    sentAt !== (initial?.sentAt ?? null) ||
     photoName !== (initial?.image ?? null);
   // Saving and Discard both turn the guard off in the same handler that lets the screen go.
   const allowLeave = usePreventRemove(changed && !saving && !leaving, ({ repeat }) => {
@@ -115,7 +121,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
     }
   };
 
-  const submit = (then: (input: RouteInput) => Promise<void> | void) => {
+  const submit = (then: (input: RouteEdit) => Promise<void> | void) => {
     if (number == null) {
       setGradeError(true);
       AccessibilityInfo.announceForAccessibility(t.form.gradeError);
@@ -130,7 +136,7 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
         let image: string | null = null;
         if (photo?.kind === 'stored') image = photo.name;
         if (photo?.kind === 'picked') image = await storeImage(photo.uri);
-        await then({ grade, name, notes, image });
+        await then({ grade, name, notes, image, sentAt });
       } catch {
         Alert.alert(t.form.saveErrorTitle, t.form.saveErrorBody);
         setSaving(false);
@@ -210,6 +216,8 @@ export function RouteForm({ title, initial, onCancel, footer }: Props) {
             </>
           )}
           {gradeError && <Text style={styles.error}>{t.form.gradeError}</Text>}
+
+          {sentAt && <DateField label={t.form.sent} value={sentAt} min={sentMin} max={today()} onChange={setSentAt} />}
 
           <Label text={t.form.name} optional={t.form.optional} />
           <TextInput
