@@ -12,11 +12,10 @@ import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { Segment } from '@/components/Segment';
 import { formatDay, formatMonth, monthName, shiftMonth, today } from '@/lib/dates';
 import type { Route } from '@/lib/db';
-import { hardest } from '@/lib/grade';
 import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
-import { pyramid, useRoutes } from '@/lib/store';
+import { byRank, pyramid, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { font } from '@/theme';
 
@@ -57,7 +56,8 @@ export default function LogScreen() {
   };
 
   const inPeriod = useMemo(() => sends.filter((r) => r.sentAt!.startsWith(key)), [sends, key]);
-  const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
+  // The latest one if several share the grade.
+  const best = useMemo(() => [...inPeriod].sort(byRank)[0], [inPeriod]);
   const { scale, show } = useGradeScale();
   const rows = useMemo(() => pyramid(inPeriod, scale), [inPeriod, scale]);
 
@@ -132,12 +132,17 @@ export default function LogScreen() {
                     {best && (
                       <>
                         <View style={styles.split} />
-                        <View style={styles.half} accessible accessibilityLabel={t.log.hardestA11y(t.common.grade(show(best)))}>
-                          <GradeHold grade={best} size={88} tilt={10} />
+                        <Pressable
+                          style={({ pressed }) => [styles.half, pressed && { opacity: 0.6 }]}
+                          accessibilityRole="button"
+                          accessibilityLabel={t.log.hardestA11y(t.common.grade(show(best.grade)))}
+                          onPress={() => router.push(`/route/${best.id}`)}
+                        >
+                          <GradeHold grade={best.grade} size={88} tilt={10} />
                           <Text maxFontSizeMultiplier={1.4} style={styles.heroHoldLabel}>
                             {t.log.hardest}
                           </Text>
-                        </View>
+                        </Pressable>
                       </>
                     )}
                   </View>
