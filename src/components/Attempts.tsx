@@ -63,7 +63,7 @@ export function Attempts({ grade, sessions, sent, sentAfter = 0, active, onAdd, 
 
   return (
     <View style={styles.card}>
-      {/* Summary first, the bars as evidence, then today's counter as its own row. */}
+      {/* Summary first, then today's counter, in reach without scrolling, and the bars as evidence. */}
       <Text style={styles.label} maxFontSizeMultiplier={1.8}>
         {t.attempts.title}
       </Text>
@@ -92,33 +92,6 @@ export function Attempts({ grade, sessions, sent, sentAfter = 0, active, onAdd, 
             </View>
           )}
           <Text style={styles.sentText} maxFontSizeMultiplier={1.8}>{flash ? t.attempts.flashHint : t.attempts.sentOn(total, sentAfter)}</Text>
-        </View>
-      )}
-
-      {total === 0 ? (
-        <Text style={styles.empty}>{t.attempts.empty}</Text>
-      ) : (
-        <View style={styles.chart} accessible accessibilityLabel={`${t.attempts.perSession}: ${shown.map((s) => `${formatShort(s.day, lang)} ${t.attempts.count(s.count)}`).join(', ')}`}>
-          {shown.map((s) => {
-            const isToday = s.day === day;
-            return (
-              <View key={s.day} style={styles.column}>
-                {/* The columns are narrow; VoiceOver reads the whole chart from its label instead. */}
-                <Text maxFontSizeMultiplier={1.3} style={styles.barValue}>
-                  {s.count}
-                </Text>
-                {/* Drawn like a hold: contrasting outline, light body, darker facet on top. */}
-                <View style={[styles.bar, { height: Math.max(14, (s.count / peak) * BAR_HEIGHT), backgroundColor: colors.outline }]}>
-                  <View style={[styles.barBody, { backgroundColor: colors.light }]}>
-                    <View style={[styles.facet, { backgroundColor: colors.dark }]} />
-                  </View>
-                </View>
-                <Text maxFontSizeMultiplier={1.1} style={[styles.barDay, isToday && styles.barToday]} numberOfLines={1}>
-                  {isToday ? t.attempts.today : formatShort(s.day, lang)}
-                </Text>
-              </View>
-            );
-          })}
         </View>
       )}
 
@@ -154,6 +127,33 @@ export function Attempts({ grade, sessions, sent, sentAfter = 0, active, onAdd, 
               onAdd();
             }}
           />
+        </View>
+      )}
+
+      {total === 0 ? (
+        <Text style={styles.empty}>{t.attempts.empty}</Text>
+      ) : (
+        <View style={styles.chart} accessible accessibilityLabel={`${t.attempts.perSession}: ${shown.map((s) => `${formatShort(s.day, lang)} ${t.attempts.count(s.count)}`).join(', ')}`}>
+          {shown.map((s) => {
+            const isToday = s.day === day;
+            return (
+              <View key={s.day} style={styles.column}>
+                {/* The columns are narrow; VoiceOver reads the whole chart from its label instead. */}
+                <Text maxFontSizeMultiplier={1.3} style={styles.barValue}>
+                  {s.count}
+                </Text>
+                {/* Drawn like a hold: contrasting outline, light body, darker facet on top. */}
+                <View style={[styles.bar, { height: Math.max(14, (s.count / peak) * BAR_HEIGHT), backgroundColor: colors.outline }]}>
+                  <View style={[styles.barBody, { backgroundColor: colors.light }]}>
+                    <View style={[styles.facet, { backgroundColor: colors.dark }]} />
+                  </View>
+                </View>
+                <Text maxFontSizeMultiplier={1.1} style={[styles.barDay, isToday && styles.barToday]} numberOfLines={1}>
+                  {isToday ? t.attempts.today : formatShort(s.day, lang)}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       )}
     </View>

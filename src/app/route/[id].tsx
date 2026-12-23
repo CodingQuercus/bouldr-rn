@@ -51,6 +51,14 @@ export default function RouteDetailScreen() {
 
   const sentAfter = route.sentAt ? daysBetween(route.createdAt, route.sentAt) : 0;
 
+  // One line under the title. A send logged late can be dated before the route was added: then only the send is shown.
+  const added = formatDay(route.createdAt, lang);
+  const status = route.sentAt
+    ? t.route.sent(formatDay(route.sentAt, lang), route.createdAt < route.sentAt ? added : null)
+    : archived
+      ? t.route.archived(formatDay(route.archivedAt!, lang), days)
+      : t.route.project(added, days);
+
   // Sending gets its moment over the screen; the hold here stays still under it.
   const top = async () => {
     await setSent(route.id, true);
@@ -128,18 +136,15 @@ export default function RouteDetailScreen() {
           <Text style={[styles.title, !title && { color: c.muted }]} accessibilityRole="header" maxFontSizeMultiplier={1.6}>
             {title || t.common.untitled}
           </Text>
-          <View style={styles.chips}>
-            {route.sentAt ? (
-              <Chip text={t.route.sent(formatDay(route.sentAt, lang))} icon="check" strong />
-            ) : archived ? (
-              <>
-                <Chip text={t.route.archived(formatDay(route.archivedAt!, lang))} icon="archive" />
-                <Chip text={t.route.projectFor(days)} />
-              </>
-            ) : (
-              <Chip text={days === 0 ? t.route.projectToday : t.route.projectFor(days)} />
+          <View style={styles.status}>
+            {(route.sentAt || archived) && (
+              <View style={styles.statusIcon}>
+                <Icon name={route.sentAt ? 'check' : 'archive'} size={16} tint={c.textSoft} weight={2.6} />
+              </View>
             )}
-            <Chip text={t.route.added(formatDay(route.createdAt, lang))} />
+            <Text style={styles.statusText} maxFontSizeMultiplier={1.8}>
+              {status}
+            </Text>
           </View>
           <Attempts
             grade={route.grade}
@@ -202,19 +207,6 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
   );
 }
 
-function Chip({ text, icon, strong }: { text: string; icon?: IconName; strong?: boolean }) {
-  const { c } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={[styles.chip, strong && styles.chipStrong]}>
-      {icon && <Icon name={icon} size={14} tint={strong ? c.onSelectedAccent : c.textSoft} weight={strong ? 3 : 2.4} />}
-      <Text maxFontSizeMultiplier={1.8} style={[styles.chipText, strong && styles.chipTextStrong]}>
-        {text}
-      </Text>
-    </View>
-  );
-}
-
 const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.bg },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8 },
@@ -254,20 +246,10 @@ const useStyles = makeStyles((c) => ({
   addPhotoText: { fontFamily: font.medium, fontSize: 13, color: c.text },
   info: { paddingHorizontal: 20, paddingTop: 20 },
   title: { fontFamily: font.bold, fontSize: 26, lineHeight: 32, color: c.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    minHeight: 30,
-    paddingVertical: 5,
-    borderRadius: 15,
-    backgroundColor: c.card,
-  },
-  chipStrong: { backgroundColor: c.selected },
-  chipText: { fontFamily: font.medium, fontSize: 13, color: c.textSoft },
-  chipTextStrong: { color: c.onSelected },
+  status: { flexDirection: 'row', gap: 6, marginTop: 6 },
+  // Level with the first line, also when large text wraps.
+  statusIcon: { height: 21, justifyContent: 'center' },
+  statusText: { flexShrink: 1, fontFamily: font.medium, fontSize: 15, lineHeight: 21, color: c.textSoft },
   notes: { backgroundColor: c.card, borderRadius: 18, padding: 16, marginTop: 20 },
   notesLabel: { fontFamily: font.semibold, fontSize: 14, color: c.muted, marginBottom: 6 },
   notesText: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: c.text },
