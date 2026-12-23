@@ -118,21 +118,27 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
         const old = routes.find((r) => r.id === id);
         const from = old?.sentAt;
         const to = input.sentAt;
-        await db.withTransactionAsync(async () => {
-          await db.runAsync(
-            'UPDATE routes SET grade = ?, name = ?, notes = ?, image = ? WHERE id = ?',
-            input.grade, input.name.trim(), input.notes.trim(), input.image, id,
-          );
-          if (from && to && from !== to) {
-            await db.runAsync('UPDATE routes SET sentAt = ? WHERE id = ?', to, id);
+        try {
+          await db.withTransactionAsync(async () => {
             await db.runAsync(
-              `INSERT INTO attempts (routeId, day, count) SELECT routeId, ?, count FROM attempts WHERE routeId = ? AND day = ?
-               ON CONFLICT(routeId, day) DO UPDATE SET count = count + excluded.count`,
-              to, id, from,
+              'UPDATE routes SET grade = ?, name = ?, notes = ?, image = ? WHERE id = ?',
+              input.grade, input.name.trim(), input.notes.trim(), input.image, id,
             );
-            await db.runAsync('DELETE FROM attempts WHERE routeId = ? AND day = ?', id, from);
-          }
-        });
+            if (from && to && from !== to) {
+              await db.runAsync('UPDATE routes SET sentAt = ? WHERE id = ?', to, id);
+              await db.runAsync(
+                `INSERT INTO attempts (routeId, day, count) SELECT routeId, ?, count FROM attempts WHERE routeId = ? AND day = ?
+                 ON CONFLICT(routeId, day) DO UPDATE SET count = count + excluded.count`,
+                to, id, from,
+              );
+              await db.runAsync('DELETE FROM attempts WHERE routeId = ? AND day = ?', id, from);
+            }
+          });
+        } catch (e) {
+          // Nothing was saved, so a new photo's copy shouldn't stay behind.
+          if (input.image !== old?.image) deleteImage(input.image);
+          throw e;
+        }
         if (old?.image && old.image !== input.image) deleteImage(old.image);
         await reload();
       },
