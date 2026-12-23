@@ -65,7 +65,8 @@ export const palettes: Record<Scheme, Palette> = {
     glass: 'rgba(255,255,255,0.9)',
     text: ink,
     textSoft: '#5C5C5C',
-    muted: '#8D8D8D',
+    // At least 4.5:1 on the background and on cards, since it's mostly small text.
+    muted: '#6C6C6C',
     line: '#E3E3E1',
     dash: '#C9C9C5',
     hero: ink,
