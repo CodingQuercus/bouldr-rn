@@ -6,9 +6,13 @@ export type Lang = 'en' | 'sv';
 /** What the user picked in Settings. "system" follows the phone. */
 export type LangPref = 'system' | Lang;
 
+const attemptsEn = (n: number) => (n === 1 ? '1 attempt' : `${n} attempts`);
+const daysEn = (n: number) => (n === 1 ? '1 day' : `${n} days`);
+const daysSv = (n: number) => (n === 1 ? '1 dag' : `${n} dagar`);
+
 /** How long a route was a project before it was sent, as it ends a sentence. */
-const afterEn = (days: number) => (days === 0 ? 'the same day' : days === 1 ? 'after 1 day' : `after ${days} days`);
-const afterSv = (days: number) => (days === 0 ? 'samma dag' : days === 1 ? 'efter 1 dag' : `efter ${days} dagar`);
+const afterEn = (days: number) => (days === 0 ? 'the same day' : `after ${daysEn(days)}`);
+const afterSv = (days: number) => (days === 0 ? 'samma dag' : `efter ${daysSv(days)}`);
 
 const en = {
   tabs: { projects: 'Projects', log: 'Log', settings: 'Settings' },
@@ -30,7 +34,7 @@ const en = {
     newest: 'Newest',
     hardestSort: 'Hardest',
     /** Under a project in the list: "15 attempts since Nov 24". */
-    meta: (day: string, n: number) => (n === 0 ? `Since ${day}` : `${n === 1 ? '1 attempt' : `${n} attempts`} since ${day}`),
+    meta: (day: string, n: number) => (n === 0 ? `Since ${day}` : `${attemptsEn(n)} since ${day}`),
     emptyTitle: 'No projects yet',
     emptyBody: 'Save a route you want to send. A grade is enough. Name, notes and a photo are optional.',
     newRoute: 'New route',
@@ -42,7 +46,7 @@ const en = {
     title: 'Archived',
     body: 'Projects the gym took down before you sent them. Open one to move it back.',
     empty: 'Nothing archived.',
-    meta: (day: string, n: number) => (n === 0 ? `Taken down ${day}` : `Taken down ${day} after ${n === 1 ? '1 attempt' : `${n} attempts`}`),
+    meta: (day: string, n: number) => (n === 0 ? `Taken down ${day}` : `Taken down ${day} after ${attemptsEn(n)}`),
   },
   log: {
     title: 'Log',
@@ -87,18 +91,18 @@ const en = {
     /** The line under the title: "Sent Nov 27, added Oct 28". */
     sent: (day: string, added: string | null) => (added ? `Sent ${day}, added ${added}` : `Sent ${day}`),
     /** "Project for 35 days, since Nov 17". */
-    project: (day: string, n: number) => (n === 0 ? 'Project since today' : `Project for ${n === 1 ? '1 day' : `${n} days`}, since ${day}`),
+    project: (day: string, n: number) => (n === 0 ? 'Project since today' : `Project for ${daysEn(n)}, since ${day}`),
     notes: 'Notes',
     markSent: 'Mark as sent',
     moveBack: 'Move back to projects',
     archive: 'Taken down? Archive it',
-    archived: (day: string, n: number) => (n === 0 ? `Taken down ${day}` : `Taken down ${day} after ${n === 1 ? '1 day' : `${n} days`}`),
+    archived: (day: string, n: number) => (n === 0 ? `Taken down ${day}` : `Taken down ${day} after ${daysEn(n)}`),
   },
   attempts: {
     title: 'Attempts',
     today: 'Today',
     todayHint: 'Tap + after every go.',
-    count: (n: number): string => (n === 1 ? '1 attempt' : `${n} attempts`),
+    count: attemptsEn,
     sessions: (n: number): string => (n === 1 ? 'in 1 session' : `over ${n} sessions`),
     add: 'Add attempt',
     remove: 'Remove attempt',
@@ -270,12 +274,12 @@ const sv: Strings = {
     edit: 'Redigera',
     addPhoto: 'Lägg till bild',
     sent: (day, added) => (added ? `Toppad ${day}, tillagd ${added}` : `Toppad ${day}`),
-    project: (day, n) => (n === 0 ? 'Projekt sedan i dag' : `Projekt i ${n === 1 ? '1 dag' : `${n} dagar`}, sedan ${day}`),
+    project: (day, n) => (n === 0 ? 'Projekt sedan i dag' : `Projekt i ${daysSv(n)}, sedan ${day}`),
     notes: 'Anteckning',
     markSent: 'Markera som toppad',
     moveBack: 'Flytta tillbaka till projekt',
     archive: 'Nedskruvad? Arkivera den',
-    archived: (day, n) => (n === 0 ? `Nedskruvad ${day}` : `Nedskruvad ${day} efter ${n === 1 ? '1 dag' : `${n} dagar`}`),
+    archived: (day, n) => (n === 0 ? `Nedskruvad ${day}` : `Nedskruvad ${day} efter ${daysSv(n)}`),
   },
   attempts: {
     title: 'Försök',
