@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { usePreventRemove } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import {
@@ -22,6 +21,7 @@ import { useGradeScale } from '@/lib/gradeScale';
 import { tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
 import { imageUri, storeImage } from '@/lib/images';
+import { pickPhoto, type PhotoSource } from '@/lib/photos';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { font } from '@/theme';
 import { DateField } from './DateField';
@@ -29,8 +29,6 @@ import { GradeHold } from './Hold';
 import { Icon, type IconName } from './Icon';
 
 type Photo = { kind: 'stored'; name: string } | { kind: 'picked'; uri: string } | null;
-
-export type FormValues = { grade: string; name: string; notes: string; image: string | null };
 
 type Props = {
   title: string;
@@ -100,25 +98,9 @@ export function RouteForm({ title, initial, sentMin, onCancel, footer }: Props) 
   const activeV = number == null ? null : fontToV(grade);
   const photoUri = photo?.kind === 'stored' ? imageUri(photo.name) : photo?.uri ?? null;
 
-  const pick = async (source: 'camera' | 'library') => {
-    try {
-      if (source === 'camera') {
-        const perm = await ImagePicker.requestCameraPermissionsAsync();
-        if (!perm.granted) {
-          Alert.alert(t.form.noCameraTitle, t.form.noCameraBody);
-          return;
-        }
-      }
-      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8, allowsEditing: true, aspect: [4, 3] };
-      const result =
-        source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-      if (!result.canceled && result.assets[0]) setPhoto({ kind: 'picked', uri: result.assets[0].uri });
-    } catch {
-      Alert.alert(
-        source === 'camera' ? t.form.cameraUnavailableTitle : t.form.libraryErrorTitle,
-        source === 'camera' ? t.form.cameraUnavailableBody : t.form.libraryErrorBody,
-      );
-    }
+  const pick = async (source: PhotoSource) => {
+    const uri = await pickPhoto(source, t);
+    if (uri) setPhoto({ kind: 'picked', uri });
   };
 
   const submit = (then: (input: RouteEdit) => Promise<void> | void) => {

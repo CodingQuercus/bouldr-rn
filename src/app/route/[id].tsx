@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
@@ -11,7 +11,8 @@ import { SendMoment } from '@/components/SendMoment';
 import { daysBetween, daysSince, formatDay } from '@/lib/dates';
 import { success, tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
-import { imageUri } from '@/lib/images';
+import { imageUri, storeImage } from '@/lib/images';
+import { askPhotoSource, pickPhoto } from '@/lib/photos';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
 import { useReportBottomBar, useUndo } from '@/lib/undo';
@@ -23,10 +24,10 @@ import { font } from '@/theme';
  * A project the gym took down can be archived, which tidies it out of the projects list.
  */
 export default function RouteDetailScreen() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, setSent, setArchived, undoMoveBack, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
+  const { get, update, setSent, setArchived, undoMoveBack, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
   const undo = useUndo();
   const reportBar = useReportBottomBar();
   const insets = useSafeAreaInsets();
@@ -58,6 +59,19 @@ export default function RouteDetailScreen() {
     : archived
       ? t.route.archived(formatDay(route.archivedAt!, lang), days)
       : t.route.project(added, days);
+
+  // Straight to the camera or library, and saved right away: no need to go through the form.
+  const addPhoto = () =>
+    askPhotoSource(t, scheme, async (source) => {
+      const picked = await pickPhoto(source, t);
+      if (!picked) return;
+      try {
+        await update(route.id, { ...route, image: await storeImage(picked) });
+        success();
+      } catch {
+        Alert.alert(t.form.saveErrorTitle, t.form.saveErrorBody);
+      }
+    });
 
   // Sending gets its moment over the screen; the hold here stays still under it.
   const top = async () => {
@@ -122,7 +136,7 @@ export default function RouteDetailScreen() {
         ) : (
           <View style={styles.panel}>
             <GradeHold grade={route.grade} size={150} tilt={-8} />
-            <Pressable style={styles.addPhoto} onPress={() => router.push(`/edit/${route.id}`)} accessibilityRole="button">
+            <Pressable style={styles.addPhoto} onPress={addPhoto} hitSlop={6} accessibilityRole="button">
               <Icon name="camera" size={16} />
               {/* It sits on the hold's panel, which has a fixed height: grows like a button, no more. */}
               <Text style={styles.addPhotoText} maxFontSizeMultiplier={1.5}>
