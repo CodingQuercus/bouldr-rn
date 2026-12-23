@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router, useScrollToTop } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { Icon } from '@/components/Icon';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { formatDay } from '@/lib/dates';
+import type { Route } from '@/lib/db';
 import { useI18n } from '@/lib/i18n';
 import { byRank, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
@@ -30,6 +31,8 @@ export default function ProjectsScreen() {
   const [sort, setSort] = useState<Sort>(() => (Storage.getItemSync(SORT_KEY) === 'hardest' ? 'hardest' : 'newest'));
   const { t, lang } = useI18n();
   const { show } = useGradeScale();
+  const list = useRef<FlatList<Route>>(null);
+  useScrollToTop(list);
 
   const pickSort = (next: Sort) => {
     Storage.setItemSync(SORT_KEY, next);
@@ -52,6 +55,7 @@ export default function ProjectsScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <FlatList
+        ref={list}
         data={sorted}
         keyExtractor={(r) => String(r.id)}
         contentContainerStyle={{ paddingBottom: 120 }}

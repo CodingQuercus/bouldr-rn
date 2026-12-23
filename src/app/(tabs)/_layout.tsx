@@ -15,7 +15,7 @@ const tabs: Record<string, { label: keyof Strings['tabs']; icon: IconName }> = {
 };
 
 /** Bottom menu. The active tab sits on a small lime hold. */
-function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { c } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -39,7 +39,9 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}
             onPress={() => {
-              if (!focused) navigateToTab(route.key);
+              // Screens listen for this: tapping the tab you're on scrolls it to the top.
+              const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
             }}
           >
             <View style={styles.iconWrap}>

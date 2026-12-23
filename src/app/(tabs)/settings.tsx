@@ -1,9 +1,10 @@
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
+import { useScrollToTop } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
-import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Logo } from '@/components/Logo';
@@ -31,6 +32,8 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const { t, lang, pref, systemLang, setPref } = useI18n();
   const theme = useTheme();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToTop(useRef({ scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: true }) }));
   const grades = useGradeScale();
   const photos = routes.filter((r) => r.image).length;
   // The log lives only on this phone, so say so when it has never been saved anywhere else.
@@ -106,7 +109,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 40 }}>
         <ScreenTitle title={t.settings.title} />
 
         <Text style={[styles.section, styles.first]} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.language}</Text>

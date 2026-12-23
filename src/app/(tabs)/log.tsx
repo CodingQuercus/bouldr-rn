@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useScrollToTop } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +27,8 @@ export default function LogScreen() {
   const styles = useStyles();
   const { sends, ready, attemptTotal } = useRoutes();
   const { t, lang } = useI18n();
+  const list = useRef<SectionList<Route>>(null);
+  useScrollToTop(useRef({ scrollToTop: () => list.current?.getScrollResponder()?.scrollTo({ y: 0, animated: true }) }));
   const [kind, setKind] = useState<Kind>('all');
   // The month being looked at. Year shows the year it's in, so switching between the two keeps your place.
   const [month, setMonth] = useState(() => today().slice(0, 7));
@@ -90,6 +92,7 @@ export default function LogScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <SectionList
+        ref={list}
         sections={sections}
         keyExtractor={(r) => String(r.id)}
         stickySectionHeadersEnabled={false}
