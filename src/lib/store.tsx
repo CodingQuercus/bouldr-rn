@@ -283,8 +283,8 @@ const examples: {
     grade: '6B', added: 12, sent: null, tries: [[12, 4], [8, 6], [3, 5]],
     // Photo by Nathan Cima on Unsplash (credited in the README).
     photo: require('../../assets/examples/big-volume.jpg'),
-    en: ['Big volume', 'Right foot high on the volume, then a long move to the lip.\nRest before the last move.'],
-    sv: ['Stora volymen', 'Höger fot högt på volymen, sen långt till krönet.\nVila innan sista draget.'],
+    en: ['Big volume', 'Right foot high on the volume and then a long move to the lip.\nRest before the last move.'],
+    sv: ['Stora volymen', 'Höger fot högt på volymen och sen långt till krönet.\nVila innan sista draget.'],
   },
   {
     grade: '7A', added: 30, sent: null, tries: [[30, 5], [23, 7], [16, 6], [9, 8], [2, 9]],
@@ -293,8 +293,8 @@ const examples: {
   },
   {
     grade: '6A+', added: 5, sent: null, tries: [],
-    en: ['', 'Purple slopers in the corner\nCompress, don\'t pull.'],
-    sv: ['', 'Lila slopers i hörnet\nKompressa, inte dra.'],
+    en: ['', 'Purple slopers in the corner\nCompress instead of pulling.'],
+    sv: ['', 'Lila slopers i hörnet\nKompressa i stället för att dra.'],
   },
   {
     grade: '5C', added: 3, sent: null, tries: [[3, 2], [0, 3]],

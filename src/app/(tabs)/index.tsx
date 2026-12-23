@@ -119,9 +119,11 @@ export default function ProjectsScreen() {
           ) : undefined
         }
         renderItem={({ item }) => (
-          <RouteCard route={item} meta={[t.projects.since(formatDay(item.createdAt, lang)), attemptTotal(item.id) > 0 && t.attempts.count(attemptTotal(item.id))]
-            .filter(Boolean)
-            .join(' · ')} onPress={() => router.push(`/route/${item.id}`)} />
+          <RouteCard
+            route={item}
+            meta={t.projects.meta(formatDay(item.createdAt, lang), attemptTotal(item.id))}
+            onPress={() => router.push(`/route/${item.id}`)}
+          />
         )}
       />
       {projects.length > 0 && (

@@ -25,7 +25,9 @@ Swedish ("fota" as a verb is fine).
   continues a number stays lowercase, on the same line: "3 projects", "1 send".
 - Labels, buttons, chips, titles and headings have no full stop.
 - Full sentences end with one: hints, empty states, alert messages, the
-  sent line ("Sent on attempt 10, after 12 days.").
+  sent line ("Sent on attempt 10 after 12 days.").
+- No comma between two sentences. Use a full stop, or a word like "and" or "so".
+- No dots to join facts. Write a phrase: "15 attempts since Nov 24".
 - No exclamation marks, except the send moment ("Sent!", "Flash!").
 
 ## Tone

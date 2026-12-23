@@ -41,7 +41,7 @@ a chalk-grey background.
   like the holds. Sending counts as an attempt, so a first-try send shows
   up as a **Flash**.
 - **A moment when you send.** Mark as sent and the hold pops up with chalk
-  flying off it, with the story under it: "Sent! On attempt 36, after 30
+  flying off it, with the story under it: "Sent! On attempt 36 after 30
   days". The story stays on the route afterwards. Calmer with Reduce Motion.
 - **Archive.** When the gym takes down a route you never sent, you can
   archive it. It leaves the projects list but keeps its attempts, and you

@@ -175,12 +175,13 @@ export default function LogScreen() {
             </Text>
           )
         }
-        renderItem={({ item }) => {
-          const tries = attemptTotal(item.id);
-          const extra = tries === 1 ? t.attempts.flash : tries > 1 ? t.attempts.count(tries) : null;
-          const meta = [t.log.sent(formatDay(item.sentAt!, lang)), extra].filter(Boolean).join(' · ');
-          return <RouteCard route={item} meta={meta} onPress={() => router.push(`/route/${item.id}`)} />;
-        }}
+        renderItem={({ item }) => (
+          <RouteCard
+            route={item}
+            meta={t.log.meta(formatDay(item.sentAt!, lang), attemptTotal(item.id))}
+            onPress={() => router.push(`/route/${item.id}`)}
+          />
+        )}
       />
     </SafeAreaView>
   );
