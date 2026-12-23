@@ -47,6 +47,8 @@ const en = {
     sends: (n: number): string => (n === 1 ? 'send' : 'sends'),
     hardest: 'Hardest send',
     hardestA11y: (g: string) => `Hardest send: ${g}`,
+    /** Read out for the all time / year / month control. */
+    period: 'Period',
     allTime: 'All time',
     year: 'Year',
     month: 'Month',
@@ -227,6 +229,7 @@ const sv: Strings = {
     sends: () => 'toppade',
     hardest: 'Svåraste topp',
     hardestA11y: (g) => `Svåraste topp: ${g}`,
+    period: 'Period',
     allTime: 'Totalt',
     year: 'År',
     month: 'Månad',

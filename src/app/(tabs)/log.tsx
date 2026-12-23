@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
-import { FilterChip } from '@/components/FilterChip';
 import { GradeHold } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
 import { SendsPerMonth } from '@/components/SendsPerMonth';
 import { Pyramid } from '@/components/Pyramid';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
-import { formatDay, formatMonth, monthName, today } from '@/lib/dates';
+import { Segment } from '@/components/Segment';
+import { formatDay, formatMonth, monthName, shiftMonth, today } from '@/lib/dates';
 import type { Route } from '@/lib/db';
 import { hardest } from '@/lib/grade';
 import { useGradeScale } from '@/lib/gradeScale';
@@ -22,41 +22,37 @@ import { font } from '@/theme';
 
 type Kind = 'all' | 'year' | 'month';
 
-/**
- * A period is a prefix of sentAt: '' for all time, 'YYYY' for a year, 'YYYY-MM' for a month.
- * That way "sent in this period" is just startsWith.
- */
-function currentKey(kind: Kind): string {
-  return kind === 'all' ? '' : today().slice(0, kind === 'year' ? 4 : 7);
-}
-
-function shiftKey(kind: Kind, key: string, delta: number): string {
-  if (kind === 'year') return String(Number(key) + delta);
-  if (kind === 'month') {
-    const [y, m] = key.split('-').map(Number);
-    const d = new Date(y, m - 1 + delta, 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }
-  return key;
-}
-
 /** Everything you've sent, filtered to a month, a year or all time, with a grade pyramid on top. */
 export default function LogScreen() {
   const styles = useStyles();
   const { sends, ready, attemptTotal } = useRoutes();
   const { t, lang } = useI18n();
   const [kind, setKind] = useState<Kind>('all');
-  const [key, setKey] = useState('');
+  // The month being looked at. Year shows the year it's in, so switching between the two keeps your place.
+  const [month, setMonth] = useState(() => today().slice(0, 7));
+
+  // A period is a prefix of sentAt: '' for all time, 'YYYY' for a year, 'YYYY-MM' for a month.
+  // That way "sent in this period" is just startsWith.
+  const key = kind === 'all' ? '' : month.slice(0, kind === 'year' ? 4 : 7);
 
   const pick = (next: Kind) => {
+    // From all time there's no place to keep: start at now.
+    if (kind === 'all') setMonth(today().slice(0, 7));
     setKind(next);
-    setKey(currentKey(next));
   };
 
   const isCurrent = key === '' || today().startsWith(key);
   const oldest = sends[sends.length - 1]?.sentAt ?? today();
   // The earliest period worth stepping back to is the one with the first send.
   const canPrev = kind !== 'all' && key > oldest.slice(0, key.length);
+
+  /** Steps one period back or forward, staying between the first send and now. */
+  const step = (delta: 1 | -1) => {
+    const next = shiftMonth(month, kind === 'year' ? delta * 12 : delta);
+    const first = oldest.slice(0, 7);
+    const now = today().slice(0, 7);
+    setMonth(next < first ? first : next > now ? now : next);
+  };
 
   const inPeriod = useMemo(() => sends.filter((r) => r.sentAt!.startsWith(key)), [sends, key]);
   const best = useMemo(() => hardest(inPeriod.map((r) => r.grade)), [inPeriod]);
@@ -65,7 +61,11 @@ export default function LogScreen() {
 
   const label = kind === 'month' ? formatMonth(`${key}-01`, lang) : kind === 'year' ? key : t.log.since(formatDay(oldest, lang));
   const inline = (k: string) => (kind === 'month' ? monthName(`${k}-01`, lang) : k);
-
+  const periods: { value: Kind; label: string }[] = [
+    { value: 'all', label: t.log.allTime },
+    { value: 'year', label: t.log.year },
+    { value: 'month', label: t.log.month },
+  ];
 
   const sections = useMemo(() => {
     const groups: { title: string; data: Route[] }[] = [];
@@ -100,21 +100,17 @@ export default function LogScreen() {
             <ScreenTitle title={t.log.title} />
             {sends.length > 0 && (
               <>
-                <View style={styles.filters}>
-                  <FilterChip label={t.log.allTime} active={kind === 'all'} onPress={() => pick('all')} />
-                  <FilterChip label={t.log.year} active={kind === 'year'} onPress={() => pick('year')} />
-                  <FilterChip label={t.log.month} active={kind === 'month'} onPress={() => pick('month')} />
-                </View>
+                <Segment label={t.log.period} options={periods} value={kind} onChange={pick} />
                 <View style={styles.hero}>
                   <View style={styles.period}>
                     {kind !== 'all' && (
-                      <StepButton icon="back" label={t.log.previous} disabled={!canPrev} onPress={() => setKey(shiftKey(kind, key, -1))} />
+                      <StepButton icon="back" label={t.log.previous} disabled={!canPrev} onPress={() => step(-1)} />
                     )}
                     <Text style={styles.periodText} numberOfLines={2} maxFontSizeMultiplier={1.8}>
                       {label}
                     </Text>
                     {kind !== 'all' && (
-                      <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => setKey(shiftKey(kind, key, 1))} />
+                      <StepButton icon="chevron" label={t.log.next} disabled={isCurrent} onPress={() => step(1)} />
                     )}
                   </View>
                   {/* Two halves, each centred on its own, so they balance whatever their height. */}
@@ -210,7 +206,6 @@ function StepButton({ icon, label, disabled, onPress }: { icon: IconName; label:
 
 const useStyles = makeStyles((c) => ({
   screen: { flex: 1, backgroundColor: c.bg },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginTop: 6 },
   hero: { marginHorizontal: 16, marginTop: 18, backgroundColor: c.hero, borderRadius: 22, padding: 20 },
   period: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   halves: { flexDirection: 'row', minHeight: 116, marginHorizontal: -12 },
