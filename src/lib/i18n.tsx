@@ -25,6 +25,7 @@ const en = {
     hardest: 'Hardest project',
     /** Read out for the big hold; it opens that route. */
     hardestA11y: (g: string) => `Hardest project: ${g}`,
+    sortBy: 'Sort by',
     newest: 'Newest',
     hardestSort: 'Hardest',
     /** Under a project in the list: "15 attempts since Nov 24". */
@@ -209,6 +210,7 @@ const sv: Strings = {
     count: () => 'projekt',
     hardest: 'Svåraste projekt',
     hardestA11y: (g) => `Svåraste projekt: ${g}`,
+    sortBy: 'Sortera efter',
     newest: 'Nyast',
     hardestSort: 'Svårast',
     meta: (day, n) => (n === 0 ? `Sedan ${day}` : `${n} försök sedan ${day}`),
