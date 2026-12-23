@@ -72,6 +72,7 @@ const en = {
     action: 'Undo',
     deleted: 'Route deleted',
     archived: 'Route archived',
+    movedBack: 'Moved back to projects',
   },
   photo: {
     close: 'Close',
@@ -251,6 +252,7 @@ const sv: Strings = {
     action: 'Ångra',
     deleted: 'Rutten raderad',
     archived: 'Rutten arkiverad',
+    movedBack: 'Flyttad tillbaka till projekt',
   },
   photo: {
     close: 'Stäng',

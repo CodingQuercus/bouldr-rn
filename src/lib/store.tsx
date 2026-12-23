@@ -26,6 +26,8 @@ type Store = {
   setSent(id: number, sent: boolean): Promise<void>;
   /** Archives a project that can't be sent any more, or brings it back. */
   setArchived(id: number, archived: boolean): Promise<void>;
+  /** Undoes a move back to projects: the route is sent or archived again, on the day it was before. */
+  undoMoveBack(route: Pick<Route, 'id' | 'sentAt' | 'archivedAt'>): Promise<void>;
   /** Sessions with attempts for a route, oldest first. */
   sessions(id: number): Session[];
   attemptTotal(id: number): number;
@@ -128,6 +130,10 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       },
       async setArchived(id, archived) {
         await db.runAsync('UPDATE routes SET archivedAt = ? WHERE id = ? AND sentAt IS NULL', archived ? today() : null, id);
+        await reload();
+      },
+      async undoMoveBack({ id, sentAt, archivedAt }) {
+        await db.runAsync('UPDATE routes SET sentAt = ?, archivedAt = ? WHERE id = ?', sentAt, archivedAt, id);
         await reload();
       },
       sessions,

@@ -28,15 +28,19 @@ type Undo = {
 };
 
 const UndoContext = createContext<Undo | null>(null);
-/** The tab bar reports its height here, so the bar sits just above it. */
-const TabBarHeightContext = createContext<(h: number) => void>(() => {});
+/** Screens with something fixed at the bottom, by route segment. */
+type BottomBar = '(tabs)' | 'route';
+type BottomBars = Partial<Record<string, number>>;
+
+/** The tab bar and the route screen's buttons report their height here, so the bar sits just above them. */
+const BottomBarContext = createContext<(where: BottomBar, height: number) => void>(() => {});
 /** Height of the bar while it's up, 0 otherwise, for things that float at the bottom to move out of its way. */
 const BarHeightContext = createContext(0);
 
 /** One undo bar for the whole app, instead of asking "are you sure?" first. */
 export function UndoProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
-  const [tabBarHeight, setTabBarHeight] = useState(0);
+  const [bottomBars, setBottomBars] = useState<BottomBars>({});
   const [barHeight, setBarHeight] = useState(0);
   const current = useRef<Pending | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,6 +52,11 @@ export function UndoProvider({ children }: { children: ReactNode }) {
     const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (on) => (screenReader.current = on));
     return () => sub.remove();
   }, []);
+
+  const reportBottomBar = useCallback(
+    (where: BottomBar, height: number) => setBottomBars((was) => (was[where] === height ? was : { ...was, [where]: height })),
+    [],
+  );
 
   /** Takes the bar down. finish: the change stands, so onDone runs. */
   const close = useCallback((finish: boolean) => {
@@ -80,13 +89,13 @@ export function UndoProvider({ children }: { children: ReactNode }) {
 
   return (
     <UndoContext.Provider value={undo}>
-      <TabBarHeightContext.Provider value={setTabBarHeight}>
+      <BottomBarContext.Provider value={reportBottomBar}>
         <BarHeightContext.Provider value={barHeight}>{children}</BarHeightContext.Provider>
         {pending && (
           <UndoBar
             key={pending.key}
             message={pending.message}
-            tabBarHeight={tabBarHeight}
+            bottomBars={bottomBars}
             onHeight={setBarHeight}
             onUndo={() => {
               tick();
@@ -94,7 +103,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             }}
           />
         )}
-      </TabBarHeightContext.Provider>
+      </BottomBarContext.Provider>
     </UndoContext.Provider>
   );
 }
@@ -105,17 +114,18 @@ export function useUndo(): Undo {
   return undo;
 }
 
-export function useReportTabBarHeight() {
-  return useContext(TabBarHeightContext);
+/** For a fixed bottom bar to say how tall it is, safe area included. */
+export function useReportBottomBar() {
+  return useContext(BottomBarContext);
 }
 
 export function useUndoBarHeight() {
   return useContext(BarHeightContext);
 }
 
-function UndoBar({ message, tabBarHeight, onHeight, onUndo }: {
+function UndoBar({ message, bottomBars, onHeight, onUndo }: {
   message: string;
-  tabBarHeight: number;
+  bottomBars: BottomBars;
   onHeight: (h: number) => void;
   onUndo: () => void;
 }) {
@@ -123,9 +133,9 @@ function UndoBar({ message, tabBarHeight, onHeight, onUndo }: {
   const { c } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
-  // Above the tab bar on the tabs, above the home indicator everywhere else.
-  const onTabs = useSegments()[0] === '(tabs)';
-  const bottom = (onTabs && tabBarHeight ? tabBarHeight : insets.bottom) + 12;
+  // Above the screen's bottom bar if it has one, above the home indicator everywhere else.
+  const segment: string | undefined = useSegments()[0];
+  const bottom = ((segment && bottomBars[segment]) || insets.bottom) + 12;
 
   return (
     <Animated.View

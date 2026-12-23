@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
 import { GradeHold } from '@/components/Hold';
@@ -14,7 +14,7 @@ import { useI18n } from '@/lib/i18n';
 import { imageUri } from '@/lib/images';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
-import { useUndo } from '@/lib/undo';
+import { useReportBottomBar, useUndo } from '@/lib/undo';
 import { useGradeScale } from '@/lib/gradeScale';
 import { font } from '@/theme';
 
@@ -26,8 +26,10 @@ export default function RouteDetailScreen() {
   const { c } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, setSent, setArchived, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
+  const { get, setSent, setArchived, undoMoveBack, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
   const undo = useUndo();
+  const reportBar = useReportBottomBar();
+  const insets = useSafeAreaInsets();
   const { show } = useGradeScale();
   // After a delete the route is gone from the store while this screen is still sliding away:
   // keep drawing the last one we had instead of a blank screen.
@@ -72,6 +74,15 @@ export default function RouteDetailScreen() {
     router.back();
     setArchived(id, true);
     undo.show(t.undo.archived, () => setArchived(id, false));
+  };
+
+  // Moving back clears the day it was sent or taken down, so Undo puts that same day back.
+  const moveBack = () => {
+    const { id, sentAt, archivedAt } = route;
+    tick();
+    if (sentAt) setSent(id, false);
+    else setArchived(id, false);
+    undo.show(t.undo.movedBack, () => undoMoveBack({ id, sentAt, archivedAt }));
   };
 
   return (
@@ -150,11 +161,9 @@ export default function RouteDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.bottom}>
-        {route.sentAt ? (
-          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={() => setSent(route.id, false)} />
-        ) : archived ? (
-          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={() => setArchived(route.id, false)} />
+      <View style={styles.bottom} onLayout={(e) => reportBar('route', e.nativeEvent.layout.height + insets.bottom)}>
+        {route.sentAt || archived ? (
+          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={moveBack} />
         ) : (
           <>
             <Button label={t.route.markSent} icon="check" onPress={top} />

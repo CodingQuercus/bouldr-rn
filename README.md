@@ -46,8 +46,9 @@ a chalk-grey background.
 - **Archive.** When the gym takes down a route you never sent, you can
   archive it. It leaves the projects list but keeps its attempts, and you
   can move it back. Sends are never archived: they stay in the log.
-- **Undo instead of "are you sure?".** Deleting or archiving a route happens
-  straight away, with an Undo bar at the bottom for a few seconds. A deleted
+- **Undo instead of "are you sure?".** Deleting or archiving a route, or moving
+  it back to projects, happens straight away, with an Undo bar at the bottom
+  for a few seconds. Undoing a move back keeps the original date. A deleted
   route is only removed for real, photo included, once the bar is gone.
 - **Backup.** Settings can export everything, photos included, to one JSON
   file and open the share sheet, so it can go to Files, a cloud drive or
