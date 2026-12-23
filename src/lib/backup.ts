@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { File, Paths } from 'expo-file-system';
 import type { AttemptRow, Route } from './db';
 import { today } from './dates';
-import { deleteAllImages, readImageBase64, writeImageBase64 } from './images';
+import { deleteImage, deleteImagesExcept, readImageBase64, writeImageBase64 } from './images';
 
 /**
  * A backup is one JSON file: every route, every attempt and every photo (as base64), so a
@@ -56,7 +56,7 @@ export async function writeBackup(db: SQLiteDatabase): Promise<File> {
   const file = new File(Paths.cache, `bouldr-backup-${today()}.json`);
   if (file.exists) file.delete();
   file.create();
-  file.write(JSON.stringify(backup));
+  await file.write(JSON.stringify(backup));
   return file;
 }
 
@@ -73,23 +73,33 @@ export async function readBackup(uri: string): Promise<Backup> {
   return check(upgrade(raw));
 }
 
-/** Replaces everything in the app with the backup. The database part is all or nothing. */
+/**
+ * Replaces everything in the app with the backup, all or nothing. The backup's photos are written
+ * next to the current ones, and the current ones only go once the database has switched over.
+ */
 export async function restoreBackup(db: SQLiteDatabase, backup: Backup) {
-  await db.withExclusiveTransactionAsync(async (tx) => {
-    await tx.runAsync('DELETE FROM attempts');
-    await tx.runAsync('DELETE FROM routes');
-    for (const r of backup.routes) {
-      await tx.runAsync(
-        'INSERT INTO routes (id, grade, name, notes, image, createdAt, sentAt, archivedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        r.id, r.grade, r.name, r.notes, r.image, r.createdAt, r.sentAt, r.archivedAt,
-      );
-    }
-    for (const a of backup.attempts) {
-      await tx.runAsync('INSERT INTO attempts (routeId, day, count) VALUES (?, ?, ?)', a.routeId, a.day, a.count);
-    }
-  });
-  deleteAllImages();
-  for (const [name, data] of Object.entries(backup.photos)) writeImageBase64(name, data);
+  /** Photo name in the backup → its new file name. */
+  const written = new Map<string, string>();
+  try {
+    for (const [name, data] of Object.entries(backup.photos)) written.set(name, await writeImageBase64(name, data));
+    await db.withExclusiveTransactionAsync(async (tx) => {
+      await tx.runAsync('DELETE FROM attempts');
+      await tx.runAsync('DELETE FROM routes');
+      for (const r of backup.routes) {
+        await tx.runAsync(
+          'INSERT INTO routes (id, grade, name, notes, image, createdAt, sentAt, archivedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          r.id, r.grade, r.name, r.notes, r.image && (written.get(r.image) ?? null), r.createdAt, r.sentAt, r.archivedAt,
+        );
+      }
+      for (const a of backup.attempts) {
+        await tx.runAsync('INSERT INTO attempts (routeId, day, count) VALUES (?, ?, ?)', a.routeId, a.day, a.count);
+      }
+    });
+  } catch (e) {
+    for (const name of written.values()) deleteImage(name);
+    throw e;
+  }
+  deleteImagesExcept(new Set(written.values()));
 }
 
 /** What's in a backup, for the "replace your data?" question. */
@@ -108,8 +118,8 @@ function upgrade(raw: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Checks every field, since the file could be anything. Photo names become file names in
- * the app's folder, so only plain names are allowed: no slashes, no "..".
+ * Checks every field, since the file could be anything. The end of a photo's name is reused for
+ * its new file, so only plain names are allowed: no slashes, no "..".
  */
 function check(raw: Record<string, unknown>): Backup {
   const fail = (): never => {

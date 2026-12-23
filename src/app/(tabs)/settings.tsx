@@ -79,6 +79,8 @@ export default function SettingsScreen() {
               await importBackup(backup);
               success();
               Alert.alert(t.settings.imported, t.settings.importedBody(info.routes));
+            } catch {
+              Alert.alert(t.settings.importFailed, t.settings.importFailedBody);
             } finally {
               setBusy(false);
             }
