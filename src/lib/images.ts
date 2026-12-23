@@ -8,12 +8,17 @@ import { Directory, File, Paths } from 'expo-file-system';
 const dir = () => new Directory(Paths.document, 'route-images');
 
 export async function storeImage(sourceUri: string): Promise<string> {
+  const file = newFile(sourceUri.split('?')[0]);
+  await new File(sourceUri).copy(file);
+  return file.name;
+}
+
+/** A file in the image folder with a name nothing else has, and the same extension as the source. */
+function newFile(source: string): File {
   const target = dir();
   target.create({ intermediates: true, idempotent: true });
-  const ext = sourceUri.split('?')[0].split('.').pop()?.toLowerCase();
-  const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext && ext.length <= 4 ? ext : 'jpg'}`;
-  await new File(sourceUri).copy(new File(target, name));
-  return name;
+  const ext = source.split('.').pop()?.toLowerCase();
+  return new File(target, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext && ext.length <= 4 ? ext : 'jpg'}`);
 }
 
 export function imageUri(name: string | null | undefined): string | null {
@@ -41,14 +46,26 @@ export async function readImageBase64(name: string): Promise<string | null> {
   }
 }
 
-/** Writes a photo from a backup back into the image folder under its old name. */
-export function writeImageBase64(name: string, data: string) {
-  const target = dir();
-  target.create({ intermediates: true, idempotent: true });
-  const f = new File(target, name);
-  if (f.exists) f.delete();
-  f.create();
-  f.write(data, { encoding: 'base64' });
+/** Writes a photo from a backup to a new file and returns its name. Photos already there are never overwritten. */
+export async function writeImageBase64(oldName: string, data: string): Promise<string> {
+  const f = newFile(oldName);
+  try {
+    f.create();
+    await f.write(data, { encoding: 'base64' });
+  } catch (e) {
+    deleteImage(f.name);
+    throw e;
+  }
+  return f.name;
+}
+
+/** Deletes every photo that isn't in the list. */
+export function deleteImagesExcept(keep: Set<string>) {
+  try {
+    for (const f of dir().list()) if (!keep.has(f.name)) deleteImage(f.name);
+  } catch {
+    // No folder yet, so nothing to clean up.
+  }
 }
 
 export function deleteAllImages() {

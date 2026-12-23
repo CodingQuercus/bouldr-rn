@@ -5,7 +5,7 @@ import { HoldShape } from '@/components/Hold';
 import { Icon, type IconName } from '@/components/Icon';
 import { useI18n, type Strings } from '@/lib/i18n';
 import { makeStyles, useTheme } from '@/lib/theme';
-import { useReportTabBarHeight } from '@/lib/undo';
+import { useReportBottomBar } from '@/lib/undo';
 import { font } from '@/theme';
 
 const tabs: Record<string, { label: keyof Strings['tabs']; icon: IconName }> = {
@@ -15,16 +15,16 @@ const tabs: Record<string, { label: keyof Strings['tabs']; icon: IconName }> = {
 };
 
 /** Bottom menu. The active tab sits on a small lime hold. */
-function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { c } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  const reportHeight = useReportTabBarHeight();
+  const reportBar = useReportBottomBar();
   return (
     <View
       style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}
-      onLayout={(e) => reportHeight(e.nativeEvent.layout.height)}
+      onLayout={(e) => reportBar('(tabs)', e.nativeEvent.layout.height)}
     >
       {state.routes.map((route, index) => {
         const tab = tabs[route.name];
@@ -39,7 +39,9 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}
             onPress={() => {
-              if (!focused) navigateToTab(route.key);
+              // Screens listen for this: tapping the tab you're on scrolls it to the top.
+              const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
             }}
           >
             <View style={styles.iconWrap}>

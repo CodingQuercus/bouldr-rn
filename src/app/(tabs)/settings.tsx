@@ -1,16 +1,18 @@
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
+import { useScrollToTop } from 'expo-router';
 import Storage from 'expo-sqlite/kv-store';
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Logo } from '@/components/Logo';
 import { ScreenTitle } from '@/components/Screen';
+import { Segment } from '@/components/Segment';
 import { BackupError, readBackup, summary } from '@/lib/backup';
 import { daysSince, formatDay, today } from '@/lib/dates';
-import { success, tick } from '@/lib/haptics';
+import { success } from '@/lib/haptics';
 import type { GradeScale } from '@/lib/grade';
 import { useGradeScale } from '@/lib/gradeScale';
 import { languageNames, useI18n, type LangPref } from '@/lib/i18n';
@@ -30,6 +32,8 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const { t, lang, pref, systemLang, setPref } = useI18n();
   const theme = useTheme();
+  const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToTop(useRef({ scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: true }) }));
   const grades = useGradeScale();
   const photos = routes.filter((r) => r.image).length;
   // The log lives only on this phone, so say so when it has never been saved anywhere else.
@@ -75,6 +79,8 @@ export default function SettingsScreen() {
               await importBackup(backup);
               success();
               Alert.alert(t.settings.imported, t.settings.importedBody(info.routes));
+            } catch {
+              Alert.alert(t.settings.importFailed, t.settings.importFailedBody);
             } finally {
               setBusy(false);
             }
@@ -105,7 +111,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: 40 }}>
         <ScreenTitle title={t.settings.title} />
 
         <Text style={[styles.section, styles.first]} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t.settings.language}</Text>
@@ -157,41 +163,6 @@ export default function SettingsScreen() {
   );
 }
 
-/** A row of choices where one is picked, like iOS's segmented control. */
-function Segment<T extends string>({ label, options, value, onChange }: {
-  label: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  const styles = useStyles();
-  return (
-    <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      {options.map((o) => {
-        const active = value === o.value;
-        return (
-          <Pressable
-            key={o.value}
-            onPress={() => {
-              if (active) return;
-              tick();
-              onChange(o.value);
-            }}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: active }}
-            style={[styles.segmentItem, active && styles.segmentActive]}
-          >
-            {/* Up to three choices share one row: they grow, but keep their words whole. */}
-            <Text maxFontSizeMultiplier={1.5} style={[styles.segmentText, active && styles.segmentTextActive]}>
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 function Row({ label, value, warn, last }: { label: string; value: string; warn?: boolean; last?: boolean }) {
   const styles = useStyles();
   return (
@@ -211,11 +182,6 @@ const useStyles = makeStyles((c) => ({
   version: { fontFamily: font.medium, fontSize: 12, color: c.muted, marginTop: 8 },
   section: { fontFamily: font.display, fontSize: 22, color: c.text, paddingHorizontal: 20, marginTop: 26, marginBottom: 10 },
   first: { marginTop: 4 },
-  segment: { flexDirection: 'row', backgroundColor: c.card, borderRadius: 16, marginHorizontal: 16, padding: 4, gap: 4 },
-  segmentItem: { flex: 1, minHeight: 42, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  segmentActive: { backgroundColor: c.selected },
-  segmentText: { fontFamily: font.medium, fontSize: 15, color: c.textSoft, textAlign: 'center' },
-  segmentTextActive: { fontFamily: font.semibold, color: c.onSelectedAccent },
   card: { backgroundColor: c.card, borderRadius: 18, marginHorizontal: 16, paddingHorizontal: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12, paddingVertical: 15 },
   rowLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line },

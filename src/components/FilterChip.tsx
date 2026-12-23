@@ -3,7 +3,7 @@ import { tick } from '@/lib/haptics';
 import { makeStyles } from '@/lib/theme';
 import { font } from '@/theme';
 
-/** Pill used for sorting and filtering lists. The active one is solid ink. */
+/** Pill for sorting or filtering a list. The active one is solid ink. Switching between views is a Segment. */
 export function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   const styles = useStyles();
   return (

@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { router, useScrollToTop } from 'expo-router';
+import Storage from 'expo-sqlite/kv-store';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import { Icon } from '@/components/Icon';
 import { RouteCard } from '@/components/RouteCard';
 import { EmptyState, ScreenTitle } from '@/components/Screen';
 import { formatDay } from '@/lib/dates';
+import type { Route } from '@/lib/db';
 import { useI18n } from '@/lib/i18n';
 import { byRank, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
@@ -19,14 +21,23 @@ import { font } from '@/theme';
 
 type Sort = 'newest' | 'hardest';
 
+const SORT_KEY = 'bouldr.projectSort';
+
 /** Start screen: the routes you're working on. */
 export default function ProjectsScreen() {
   const { c } = useTheme();
   const styles = useStyles();
   const { routes, projects, archived, ready, attemptTotal, addExamples } = useRoutes();
-  const [sort, setSort] = useState<Sort>('newest');
+  const [sort, setSort] = useState<Sort>(() => (Storage.getItemSync(SORT_KEY) === 'hardest' ? 'hardest' : 'newest'));
   const { t, lang } = useI18n();
   const { show } = useGradeScale();
+  const list = useRef<FlatList<Route>>(null);
+  useScrollToTop(list);
+
+  const pickSort = (next: Sort) => {
+    Storage.setItemSync(SORT_KEY, next);
+    setSort(next);
+  };
 
   // The New route button rises above the undo bar while it's up.
   const barHeight = useUndoBarHeight();
@@ -44,6 +55,7 @@ export default function ProjectsScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <FlatList
+        ref={list}
         data={sorted}
         keyExtractor={(r) => String(r.id)}
         contentContainerStyle={{ paddingBottom: 120 }}
@@ -81,8 +93,11 @@ export default function ProjectsScreen() {
             )}
             {projects.length > 1 && (
               <View style={styles.sortRow}>
-                <FilterChip label={t.projects.newest} active={sort === 'newest'} onPress={() => setSort('newest')} />
-                <FilterChip label={t.projects.hardestSort} active={sort === 'hardest'} onPress={() => setSort('hardest')} />
+                <Text style={styles.sortLabel} maxFontSizeMultiplier={1.8}>
+                  {t.projects.sortBy}
+                </Text>
+                <FilterChip label={t.projects.newest} active={sort === 'newest'} onPress={() => pickSort('newest')} />
+                <FilterChip label={t.projects.hardestSort} active={sort === 'hardest'} onPress={() => pickSort('hardest')} />
               </View>
             )}
           </View>
@@ -119,9 +134,11 @@ export default function ProjectsScreen() {
           ) : undefined
         }
         renderItem={({ item }) => (
-          <RouteCard route={item} meta={[t.projects.since(formatDay(item.createdAt, lang)), attemptTotal(item.id) > 0 && t.attempts.count(attemptTotal(item.id))]
-            .filter(Boolean)
-            .join(' · ')} onPress={() => router.push(`/route/${item.id}`)} />
+          <RouteCard
+            route={item}
+            meta={t.projects.meta(formatDay(item.createdAt, lang), attemptTotal(item.id))}
+            onPress={() => router.push(`/route/${item.id}`)}
+          />
         )}
       />
       {projects.length > 0 && (
@@ -152,7 +169,8 @@ const useStyles = makeStyles((c) => ({
   heroBig: { fontFamily: font.display, fontSize: 72, lineHeight: 76, color: c.lime },
   heroLabel: { fontFamily: font.semibold, fontSize: 22, color: c.heroText },
   heroHoldLabel: { fontFamily: font.medium, fontSize: 12, color: c.heroSoft, marginTop: 4, textAlign: 'center' },
-  sortRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
+  sortRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingHorizontal: 16, marginBottom: 12 },
+  sortLabel: { fontFamily: font.medium, fontSize: 14, color: c.textSoft, marginLeft: 4, marginRight: 2 },
   archived: {
     flexDirection: 'row',
     alignItems: 'center',

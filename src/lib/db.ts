@@ -21,6 +21,8 @@ export type Route = {
 };
 
 export type RouteInput = Pick<Route, 'grade' | 'name' | 'notes' | 'image'>;
+/** What Edit saves. The sent date can be corrected, but not set or cleared: that's Mark as sent and Move back. */
+export type RouteEdit = RouteInput & Pick<Route, 'sentAt'>;
 
 /** Attempts on one route during one session. A session is a day at the gym. */
 export type AttemptRow = { routeId: number; day: string; count: number };

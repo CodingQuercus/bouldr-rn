@@ -31,12 +31,6 @@ export function gradeRank(grade: string): number {
   return number * 100 + l * 10 + (plus ? 5 : 0);
 }
 
-export function hardest(grades: string[]): string | null {
-  let best: string | null = null;
-  for (const g of grades) if (best == null || gradeRank(g) > gradeRank(best)) best = g;
-  return best;
-}
-
 /**
  * The V-scale, used in North America. Grades are always stored in Font and only shown in V,
  * since Font is finer: 6A and 6A+ are both V3. VB is the beginner grade below V0.

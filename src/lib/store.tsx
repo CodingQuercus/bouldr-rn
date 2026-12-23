@@ -3,7 +3,7 @@ import type { File } from 'expo-file-system';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { daysAgo, today } from './dates';
-import type { AttemptRow, Route, RouteInput } from './db';
+import type { AttemptRow, Route, RouteEdit, RouteInput } from './db';
 import { fontToV, gradeRank, parseGrade, vGrades, vToFont, type GradeScale } from './grade';
 import type { Lang } from './i18n';
 import { restoreBackup, writeBackup, type Backup } from './backup';
@@ -21,11 +21,14 @@ type Store = {
   archived: Route[];
   get(id: number): Route | undefined;
   add(input: RouteInput, sent?: boolean): Promise<number>;
-  update(id: number, input: RouteInput): Promise<void>;
+  /** Saves an edit. A new sent date takes that day's attempts with it. */
+  update(id: number, input: RouteEdit): Promise<void>;
   /** Marking a route as sent counts the send as an attempt if none was logged today. */
   setSent(id: number, sent: boolean): Promise<void>;
   /** Archives a project that can't be sent any more, or brings it back. */
   setArchived(id: number, archived: boolean): Promise<void>;
+  /** Undoes a move back to projects: the route is sent or archived again, on the day it was before. */
+  undoMoveBack(route: Pick<Route, 'id' | 'sentAt' | 'archivedAt'>): Promise<void>;
   /** Sessions with attempts for a route, oldest first. */
   sessions(id: number): Session[];
   attemptTotal(id: number): number;
@@ -113,10 +116,29 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       },
       async update(id, input) {
         const old = routes.find((r) => r.id === id);
-        await db.runAsync(
-          'UPDATE routes SET grade = ?, name = ?, notes = ?, image = ? WHERE id = ?',
-          input.grade, input.name.trim(), input.notes.trim(), input.image, id,
-        );
+        const from = old?.sentAt;
+        const to = input.sentAt;
+        try {
+          await db.withTransactionAsync(async () => {
+            await db.runAsync(
+              'UPDATE routes SET grade = ?, name = ?, notes = ?, image = ? WHERE id = ?',
+              input.grade, input.name.trim(), input.notes.trim(), input.image, id,
+            );
+            if (from && to && from !== to) {
+              await db.runAsync('UPDATE routes SET sentAt = ? WHERE id = ?', to, id);
+              await db.runAsync(
+                `INSERT INTO attempts (routeId, day, count) SELECT routeId, ?, count FROM attempts WHERE routeId = ? AND day = ?
+                 ON CONFLICT(routeId, day) DO UPDATE SET count = count + excluded.count`,
+                to, id, from,
+              );
+              await db.runAsync('DELETE FROM attempts WHERE routeId = ? AND day = ?', id, from);
+            }
+          });
+        } catch (e) {
+          // Nothing was saved, so a new photo's copy shouldn't stay behind.
+          if (input.image !== old?.image) deleteImage(input.image);
+          throw e;
+        }
         if (old?.image && old.image !== input.image) deleteImage(old.image);
         await reload();
       },
@@ -128,6 +150,10 @@ export function RoutesProvider({ children }: { children: ReactNode }) {
       },
       async setArchived(id, archived) {
         await db.runAsync('UPDATE routes SET archivedAt = ? WHERE id = ? AND sentAt IS NULL', archived ? today() : null, id);
+        await reload();
+      },
+      async undoMoveBack({ id, sentAt, archivedAt }) {
+        await db.runAsync('UPDATE routes SET sentAt = ?, archivedAt = ? WHERE id = ?', sentAt, archivedAt, id);
         await reload();
       },
       sessions,
@@ -283,8 +309,8 @@ const examples: {
     grade: '6B', added: 12, sent: null, tries: [[12, 4], [8, 6], [3, 5]],
     // Photo by Nathan Cima on Unsplash (credited in the README).
     photo: require('../../assets/examples/big-volume.jpg'),
-    en: ['Big volume', 'Right foot high on the volume, then a long move to the lip.\nRest before the last move.'],
-    sv: ['Stora volymen', 'Höger fot högt på volymen, sen långt till krönet.\nVila innan sista draget.'],
+    en: ['Big volume', 'Right foot high on the volume and then a long move to the lip.\nRest before the last move.'],
+    sv: ['Stora volymen', 'Höger fot högt på volymen och sen långt till krönet.\nVila innan sista draget.'],
   },
   {
     grade: '7A', added: 30, sent: null, tries: [[30, 5], [23, 7], [16, 6], [9, 8], [2, 9]],
@@ -293,8 +319,8 @@ const examples: {
   },
   {
     grade: '6A+', added: 5, sent: null, tries: [],
-    en: ['', 'Purple slopers in the corner\nCompress, don\'t pull.'],
-    sv: ['', 'Lila slopers i hörnet\nKompressa, inte dra.'],
+    en: ['', 'Purple slopers in the corner\nCompress instead of pulling.'],
+    sv: ['', 'Lila slopers i hörnet\nKompressa i stället för att dra.'],
   },
   {
     grade: '5C', added: 3, sent: null, tries: [[3, 2], [0, 3]],

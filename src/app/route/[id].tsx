@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Attempts } from '@/components/Attempts';
 import { Button } from '@/components/Button';
 import { GradeHold } from '@/components/Hold';
@@ -11,10 +11,11 @@ import { SendMoment } from '@/components/SendMoment';
 import { daysBetween, daysSince, formatDay } from '@/lib/dates';
 import { success, tick } from '@/lib/haptics';
 import { useI18n } from '@/lib/i18n';
-import { imageUri } from '@/lib/images';
+import { imageUri, storeImage } from '@/lib/images';
+import { askPhotoSource, pickPhoto } from '@/lib/photos';
 import { routeNoteBody, routeTitle, useRoutes } from '@/lib/store';
 import { makeStyles, useTheme } from '@/lib/theme';
-import { useUndo } from '@/lib/undo';
+import { useReportBottomBar, useUndo } from '@/lib/undo';
 import { useGradeScale } from '@/lib/gradeScale';
 import { font } from '@/theme';
 
@@ -23,11 +24,13 @@ import { font } from '@/theme';
  * A project the gym took down can be archived, which tidies it out of the projects list.
  */
 export default function RouteDetailScreen() {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { get, setSent, setArchived, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
+  const { get, update, setSent, setArchived, undoMoveBack, remove, restore, purge, sessions, attemptTotal, logAttempt } = useRoutes();
   const undo = useUndo();
+  const reportBar = useReportBottomBar();
+  const insets = useSafeAreaInsets();
   const { show } = useGradeScale();
   // After a delete the route is gone from the store while this screen is still sliding away:
   // keep drawing the last one we had instead of a blank screen.
@@ -48,6 +51,27 @@ export default function RouteDetailScreen() {
   const days = archived ? daysBetween(route.createdAt, route.archivedAt!) : daysSince(route.createdAt);
 
   const sentAfter = route.sentAt ? daysBetween(route.createdAt, route.sentAt) : 0;
+
+  // One line under the title. A send logged late can be dated before the route was added: then only the send is shown.
+  const added = formatDay(route.createdAt, lang);
+  const status = route.sentAt
+    ? t.route.sent(formatDay(route.sentAt, lang), route.createdAt < route.sentAt ? added : null)
+    : archived
+      ? t.route.archived(formatDay(route.archivedAt!, lang), days)
+      : t.route.project(added, days);
+
+  // Straight to the camera or library, and saved right away: no need to go through the form.
+  const addPhoto = () =>
+    askPhotoSource(t, scheme, async (source) => {
+      const picked = await pickPhoto(source, t);
+      if (!picked) return;
+      try {
+        await update(route.id, { ...route, image: await storeImage(picked) });
+        success();
+      } catch {
+        Alert.alert(t.form.saveErrorTitle, t.form.saveErrorBody);
+      }
+    });
 
   // Sending gets its moment over the screen; the hold here stays still under it.
   const top = async () => {
@@ -72,6 +96,15 @@ export default function RouteDetailScreen() {
     router.back();
     setArchived(id, true);
     undo.show(t.undo.archived, () => setArchived(id, false));
+  };
+
+  // Moving back clears the day it was sent or taken down, so Undo puts that same day back.
+  const moveBack = () => {
+    const { id, sentAt, archivedAt } = route;
+    tick();
+    if (sentAt) setSent(id, false);
+    else setArchived(id, false);
+    undo.show(t.undo.movedBack, () => undoMoveBack({ id, sentAt, archivedAt }));
   };
 
   return (
@@ -103,7 +136,7 @@ export default function RouteDetailScreen() {
         ) : (
           <View style={styles.panel}>
             <GradeHold grade={route.grade} size={150} tilt={-8} />
-            <Pressable style={styles.addPhoto} onPress={() => router.push(`/edit/${route.id}`)} accessibilityRole="button">
+            <Pressable style={styles.addPhoto} onPress={addPhoto} hitSlop={6} accessibilityRole="button">
               <Icon name="camera" size={16} />
               {/* It sits on the hold's panel, which has a fixed height: grows like a button, no more. */}
               <Text style={styles.addPhotoText} maxFontSizeMultiplier={1.5}>
@@ -117,18 +150,15 @@ export default function RouteDetailScreen() {
           <Text style={[styles.title, !title && { color: c.muted }]} accessibilityRole="header" maxFontSizeMultiplier={1.6}>
             {title || t.common.untitled}
           </Text>
-          <View style={styles.chips}>
-            {route.sentAt ? (
-              <Chip text={t.route.sent(formatDay(route.sentAt, lang))} icon="check" strong />
-            ) : archived ? (
-              <>
-                <Chip text={t.route.archived(formatDay(route.archivedAt!, lang))} icon="archive" />
-                <Chip text={t.route.projectFor(days)} />
-              </>
-            ) : (
-              <Chip text={days === 0 ? t.route.projectToday : t.route.projectFor(days)} />
+          <View style={styles.status}>
+            {(route.sentAt || archived) && (
+              <View style={styles.statusIcon}>
+                <Icon name={route.sentAt ? 'check' : 'archive'} size={16} tint={c.textSoft} weight={2.6} />
+              </View>
             )}
-            <Chip text={t.route.added(formatDay(route.createdAt, lang))} />
+            <Text style={styles.statusText} maxFontSizeMultiplier={1.8}>
+              {status}
+            </Text>
           </View>
           <Attempts
             grade={route.grade}
@@ -150,11 +180,9 @@ export default function RouteDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.bottom}>
-        {route.sentAt ? (
-          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={() => setSent(route.id, false)} />
-        ) : archived ? (
-          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={() => setArchived(route.id, false)} />
+      <View style={styles.bottom} onLayout={(e) => reportBar('route', e.nativeEvent.layout.height + insets.bottom)}>
+        {route.sentAt || archived ? (
+          <Button label={t.route.moveBack} icon="undo" variant="plain" onPress={moveBack} />
         ) : (
           <>
             <Button label={t.route.markSent} icon="check" onPress={top} />
@@ -190,19 +218,6 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
     >
       <Icon name={icon} size={20} />
     </Pressable>
-  );
-}
-
-function Chip({ text, icon, strong }: { text: string; icon?: IconName; strong?: boolean }) {
-  const { c } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={[styles.chip, strong && styles.chipStrong]}>
-      {icon && <Icon name={icon} size={14} tint={strong ? c.onSelectedAccent : c.textSoft} weight={strong ? 3 : 2.4} />}
-      <Text maxFontSizeMultiplier={1.8} style={[styles.chipText, strong && styles.chipTextStrong]}>
-        {text}
-      </Text>
-    </View>
   );
 }
 
@@ -245,20 +260,10 @@ const useStyles = makeStyles((c) => ({
   addPhotoText: { fontFamily: font.medium, fontSize: 13, color: c.text },
   info: { paddingHorizontal: 20, paddingTop: 20 },
   title: { fontFamily: font.bold, fontSize: 26, lineHeight: 32, color: c.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    minHeight: 30,
-    paddingVertical: 5,
-    borderRadius: 15,
-    backgroundColor: c.card,
-  },
-  chipStrong: { backgroundColor: c.selected },
-  chipText: { fontFamily: font.medium, fontSize: 13, color: c.textSoft },
-  chipTextStrong: { color: c.onSelected },
+  status: { flexDirection: 'row', gap: 6, marginTop: 6 },
+  // Level with the first line, also when large text wraps.
+  statusIcon: { height: 21, justifyContent: 'center' },
+  statusText: { flexShrink: 1, fontFamily: font.medium, fontSize: 15, lineHeight: 21, color: c.textSoft },
   notes: { backgroundColor: c.card, borderRadius: 18, padding: 16, marginTop: 20 },
   notesLabel: { fontFamily: font.semibold, fontSize: 14, color: c.muted, marginBottom: 6 },
   notesText: { fontFamily: font.regular, fontSize: 16, lineHeight: 24, color: c.text },

@@ -5,11 +5,21 @@ const months: Record<Lang, string[]> = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
 
-/** Today as YYYY-MM-DD in local time. */
-export function today(): string {
-  const d = new Date();
+/** A date's day as YYYY-MM-DD in local time. */
+export function fromDate(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** A YYYY-MM-DD as a date, at noon so clock changes can't push it to another day. */
+export function toDate(day: string): Date {
+  const { y, m, d } = parts(day);
+  return new Date(y, m - 1, d, 12);
+}
+
+/** Today as YYYY-MM-DD in local time. */
+export function today(): string {
+  return fromDate(new Date());
 }
 
 function parts(day: string) {
@@ -64,8 +74,7 @@ export function daysSince(day: string): number {
 export function daysAgo(n: number): string {
   const d = new Date();
   d.setDate(d.getDate() - n);
-  const p = (x: number) => String(x).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return fromDate(d);
 }
 
 /** "Dec" / "dec" for a YYYY-MM or YYYY-MM-DD, for chart labels. */

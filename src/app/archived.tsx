@@ -42,11 +42,13 @@ export default function ArchivedScreen() {
             </Text>
           </View>
         }
-        renderItem={({ item }) => {
-          const tries = attemptTotal(item.id);
-          const meta = [t.archived.meta(formatDay(item.archivedAt!, lang)), tries > 0 && t.attempts.count(tries)].filter(Boolean).join(' · ');
-          return <RouteCard route={item} meta={meta} onPress={() => router.push(`/route/${item.id}`)} />;
-        }}
+        renderItem={({ item }) => (
+          <RouteCard
+            route={item}
+            meta={t.archived.meta(formatDay(item.archivedAt!, lang), attemptTotal(item.id))}
+            onPress={() => router.push(`/route/${item.id}`)}
+          />
+        )}
       />
     </SafeAreaView>
   );
